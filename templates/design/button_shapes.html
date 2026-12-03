@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="mb-5">
+    <h1>UI styles</h1>
+    <p class="mb-3">
+        Live preview for designers — buttons, outlines, and text links.
+        Tokens live in <code>static/css/theme.css</code>.
+        Button shape docs: <code>static/images/buttons/README.md</code>.
+    </p>
+</section>
+
+<section class="mb-5">
+    <h2 class="mb-3">text links</h2>
+    <p class="mb-2">
+        Default content links (<code>a:not(.btn)</code>): petrol-blue text,
+        brass underline + slight grow on hover, slight shrink on press.
+        Heading links keep title color but still get the underline/motion.
+    </p>
+    <p class="mb-3">
+        In a sentence, open the
+        <a href="#">catalogue</a>
+        or jump to your
+        <a href="#">collection</a>.
+        Standalone:
+        <a href="#">View game details</a>
+        ·
+        <a href="#">Edit profile</a>
+    </p>
+    <p class="mb-0">
+        <code>&lt;a href="/games/"&gt;catalogue&lt;/a&gt;</code>
+        — do not put <code>btn</code> on text links.
+    </p>
+</section>
+
+<section class="mb-5">
+    <h2 class="mb-3">button1 <span class="small-text">(default)</span></h2>
+    <p class="mb-2"><code>btn btn-primary</code> or <code>btn btn-primary btn-shape-button1</code></p>
+    <p class="d-flex flex-wrap gap-3 align-items-center mb-0">
+        <a href="#" class="btn btn-primary btn-shape-button1">Log In</a>
+        <a href="#" class="btn btn-primary btn-shape-button1">Sign Up</a>
+        <a href="#" class="btn btn-primary btn-shape-button1">Manage Collection</a>
+        <button type="button" class="btn btn-primary btn-shape-button1">Save</button>
+    </p>
+</section>
+
+<section class="mb-5">
+    <h2 class="mb-3">button2</h2>
+    <p class="mb-2"><code>btn btn-primary btn-shape-button2</code></p>
+    <p class="d-flex flex-wrap gap-3 align-items-center mb-0">
+        <a href="#" class="btn btn-primary btn-shape-button2">Log In</a>
+        <a href="#" class="btn btn-primary btn-shape-button2">Sign Up</a>
+        <a href="#" class="btn btn-primary btn-shape-button2">Manage Collection</a>
+        <button type="button" class="btn btn-primary btn-shape-button2">Save</button>
+    </p>
+</section>
+
+<section class="mb-5">
+    <h2 class="mb-3">button3</h2>
+    <p class="mb-2"><code>btn btn-primary btn-shape-button3</code></p>
+    <p class="d-flex flex-wrap gap-3 align-items-center mb-0">
+        <a href="#" class="btn btn-primary btn-shape-button3">Log In</a>
+        <a href="#" class="btn btn-primary btn-shape-button3">Sign Up</a>
+        <a href="#" class="btn btn-primary btn-shape-button3">Manage Collection</a>
+        <button type="button" class="btn btn-primary btn-shape-button3">Save</button>
+    </p>
+</section>
+
+<section class="mb-5">
+    <h2 class="mb-3">button4</h2>
+    <p class="mb-2"><code>btn btn-primary btn-shape-button4</code></p>
+    <p class="d-flex flex-wrap gap-3 align-items-center mb-0">
+        <a href="#" class="btn btn-primary btn-shape-button4">Log In</a>
+        <a href="#" class="btn btn-primary btn-shape-button4">Sign Up</a>
+        <a href="#" class="btn btn-primary btn-shape-button4">Manage Collection</a>
+        <button type="button" class="btn btn-primary btn-shape-button4">Save</button>
+    </p>
+</section>
+
+<section class="mb-5">
+    <h2 class="mb-3">button5</h2>
+    <p class="mb-2"><code>btn btn-primary btn-shape-button5</code></p>
+    <p class="d-flex flex-wrap gap-3 align-items-center mb-0">
+        <a href="#" class="btn btn-primary btn-shape-button5">Log In</a>
+        <a href="#" class="btn btn-primary btn-shape-button5">Sign Up</a>
+        <a href="#" class="btn btn-primary btn-shape-button5">Manage Collection</a>
+        <button type="button" class="btn btn-primary btn-shape-button5">Save</button>
+    </p>
+</section>
+
+<section class="mb-5">
+    <h2 class="mb-3">secondary <span class="small-text">(poly / mahogany)</span></h2>
+    <p class="mb-2">
+        Early clip-path polygon style — solid fill.
+        Use <code>btn btn-secondary</code>.
+    </p>
+    <p class="d-flex flex-wrap gap-3 align-items-center mb-0">
+        <a href="#" class="btn btn-secondary">Log Out</a>
+        <a href="#" class="btn btn-secondary">Cancel</a>
+        <a href="#" class="btn btn-secondary">Manage Collection</a>
+        <button type="button" class="btn btn-secondary">Back</button>
+    </p>
+</section>
+
+<section class="mb-5">
+    <h2 class="mb-3">outline secondary <span class="small-text">(poly / mahogany ring)</span></h2>
+    <p class="mb-2">
+        Same pointed hex with an even parallel-inset ring.
+        Use <code>btn btn-outline-secondary</code>.
+    </p>
+    <p class="d-flex flex-wrap gap-3 align-items-center mb-0">
+        <a href="#" class="btn btn-outline-secondary">Log Out</a>
+        <a href="#" class="btn btn-outline-secondary">Cancel</a>
+        <a href="#" class="btn btn-outline-secondary">Manage Collection</a>
+        <button type="button" class="btn btn-outline-secondary">Back</button>
+    </p>
+</section>
+
+<section class="mb-5">
+    <h2 class="mb-3">Scale axes (independent X / Y)</h2>
+    <p class="mb-2">
+        Same shape; only <code>--btn-shape-scale-x</code> /
+        <code>--btn-shape-scale-y</code> change. Wide and tall should look different.
+    </p>
+    <p class="d-flex flex-wrap gap-3 align-items-center mb-3">
+        <a href="#" class="btn btn-primary btn-shape-button1">button1 · 1 × 1</a>
+        <a href="#" class="btn btn-primary btn-shape-button1 btn-scale-wide">button1 · wide</a>
+        <a href="#" class="btn btn-primary btn-shape-button1 btn-scale-tall">button1 · tall</a>
+    </p>
+    <p class="d-flex flex-wrap gap-3 align-items-center mb-0">
+        <a href="#" class="btn btn-primary btn-shape-button2">button2 · 1 × 1</a>
+        <a href="#" class="btn btn-primary btn-shape-button2 btn-scale-wide">button2 · wide</a>
+        <a href="#" class="btn btn-primary btn-shape-button2 btn-scale-tall">button2 · tall</a>
+    </p>
+</section>
+
+{% endblock content %}

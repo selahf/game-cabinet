@@ -1,0 +1,173 @@
+/*
+    DESIGN SYSTEM
+
+    Purpose: Define the global visual language of the portfolio.
+
+    This file contains:
+    - Color variables
+    - Typography
+    - Spacing scale
+    - Layout variables
+    - Border radius variables
+    - Glassmorphism settings
+    - Shadows
+    - Transitions
+
+    Individual components should use these variables rather than
+    defining their own design values whenever possible.
+*/
+
+:root {
+
+    /* ----------------------------------------
+        COLORS
+       ---------------------------------------- */
+
+    --mahogany: #4A1E1B; /* primary brand color */
+
+    --espresso: #231916; /* text color */
+    --antique-ivory: #F2EAD9; /* background color */
+
+    --cabinet-glass: #D8DFDC; /* panel color */
+    --cabinet-glass-tint: rgba(216, 223, 220, 0.18); /* for translucent glass panels */
+
+    --antique-brass: #B5945B; /* primary accent color */
+    --garnet: #7A232D; /* secondary accent */
+    --petrol-blue: #32525C; /* secondary accent */
+
+    --white: #FFFFFF;
+
+    /* ----------------------------------------
+        TYPOGRAPHY
+       ---------------------------------------- */
+
+    --font-heading: "Lora", serif;
+    --font-body: "Inter", sans-serif;
+
+    --font-size-h1: 3.5rem;
+    --font-size-h2: 2rem;
+    --font-size-h3: 1.5rem;
+    --font-size-body: 1rem;
+    --font-size-small: 0.8rem;
+
+    --line-height-h1: 1.1;
+    --line-height-h2: 1.2;
+    --line-height-h3: 1.3;
+    --line-height-body: 1.5;
+    --line-height-small: 1.5;
+
+    /* ----------------------------------------
+        SPACING (8px Grid System)
+       ---------------------------------------- */
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 16px;
+    --space-4: 24px;
+    --space-5: 32px;
+    --space-6: 48px;
+    --space-7: 64px;
+    --space-8: 96px;
+
+    /* ----------------------------------------
+        LAYOUT
+       ---------------------------------------- */
+
+    --page-padding: 24px;
+    --content-max-width: 1200px;
+    --footer-width: 1400px;
+
+    /* ----------------------------------------
+        BORDER RADIUS
+       ---------------------------------------- */
+
+    --radius-small: 8px;
+    --radius-card: 16px;
+    --radius-large: 24px;
+
+    /* ----------------------------------------
+        GLASSMORPHISM
+       ---------------------------------------- */
+
+    --glass-border: rgba(255, 255, 255, 1);
+    --glass-blur: 12px;
+
+    /* ----------------------------------------
+        SHADOWS
+       ---------------------------------------- */
+
+    --shadow-soft: 0 8px 24px rgba(38, 51, 44, 0.08);
+    --shadow-hover: 0 12px 28px rgba(38, 51, 44, 0.12);
+
+    /* ----------------------------------------
+        TRANSITIONS
+       ---------------------------------------- */
+
+    --transition-fast: 150ms ease;
+    --transition-standard: 200ms ease;
+}
+
+/* ========================================
+   GLOBAL BASE STYLES
+   ======================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background-color: var(--color-background);
+    color: var(--color-text);
+
+    font-family: var(--font-body);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+}
+
+h1, h2, h3 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 500;
+}
+
+h1 {
+    font-size: var(--font-size-h1);
+    line-height: var(--line-height-h1);
+    letter-spacing: -0.02em;
+}
+
+h2 {
+    font-size: var(--font-size-h2);
+    line-height: var(--line-height-h2);
+}
+
+h3 {
+    font-size: var(--font-size-h3);
+    line-height: var(--line-height-h3);
+}
+
+p {
+    margin: 0;
+}
+
+.small-text {
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-small);
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+@media (max-width: 768px) {
+    :root {
+        --page-padding: 20px;
+        --font-size-h1: 2.5rem;
+    }
+}

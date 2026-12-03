@@ -10,9 +10,26 @@ Brass color, hover, and active states come from CSS — not from the SVG fill.
 | Theme tokens & classes | `static/css/theme.css` |
 | Preview template | `templates/design/button_shapes.html` |
 
+### Button roles
+
+| Class | Look | How shape is made |
+| --- | --- | --- |
+| `btn btn-primary` | Antique brass | SVG mask (`button1`–`button5` below) |
+| `btn btn-secondary` | Mahogany fill | CSS `clip-path` polygon |
+| `btn btn-outline-secondary` | Mahogany ring + mahogany label | Outer hex + **parallel** inner hex (same box) |
+
+```html
+<a class="btn btn-primary btn-shape-button1">Primary</a>
+<a class="btn btn-secondary">Secondary</a>
+<a class="btn btn-outline-secondary">Outline secondary</a>
+```
+
+- **Solid secondary:** mahogany fill, antique-ivory text, `--btn-poly-clip`.
+- **Outline secondary:** `::before` uses `--btn-poly-clip`; `::after` uses `--btn-poly-clip-inner` (true parallel inset on the **same** box — not the same poly on a smaller box). Ring thickness: `--btn-outline-width` (default `2.5px`). Knockout fill: `--btn-outline-fill` (match page bg if not white). Hover hides the knockout.
+
 ---
 
-## Current shapes
+## Current primary shapes
 
 | File | CSS class | Default? | Tip padding (`--btn-tip-x` / `y`) | Default scale (`x` / `y`) | Notes |
 | --- | --- | --- | --- | --- | --- |

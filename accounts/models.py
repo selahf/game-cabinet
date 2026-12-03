@@ -24,6 +24,7 @@ class MyUser(AbstractBaseUser):
     birthday = models.DateField(blank=True, null=True)
     profileImage = models.ImageField(blank=True)
     joinDate = models.DateField(blank=True, null=True)
+    is_active = models.BooleanField(default=True)
 
     objects = MyUserManager()
 

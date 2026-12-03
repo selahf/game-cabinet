@@ -83,7 +83,7 @@
 
     --radius-small: 8px;
     --radius-card: 16px;
-    --radius-large: 24px;
+    --radius-large: 32px;
 
     /* ----------------------------------------
         GLASSMORPHISM
@@ -165,9 +165,93 @@ a {
     text-decoration: none;
 }
 
+/* ----------------------------------------
+    BUTTONS
+   ---------------------------------------- */
+
+.btn-primary {
+    /* Tip regions of path1.svg ~eat the outer ~30% per side when stretched.
+       Padding is %-based so the label stays in the solid center as width changes. */
+    --btn-brass: var(--antique-brass);
+    --btn-brass-hover: #c9a96a;
+    --btn-brass-active: #9a7a48;
+    --btn-tip-x: 4%;
+    --btn-tip-y: 8%;
+
+    /* Override Bootstrap's blue background so :hover/:active/:focus
+       never paint a rectangular blue layer outside the SVG mask. */
+    --bs-btn-bg: transparent;
+
+    position: relative;
+    z-index: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    /* for a reason I can't explain, this prevents a "jump" on hover */
+    border: none; 
+    border-radius: 0;
+
+    /* Keep label clear of pointed ends; grows with button width */
+    padding: var(--btn-tip-y) var(--btn-tip-x);
+    line-height: 1.15;
+    color: var(--espresso);
+
+}
+
+/* Shape layer: sized to the full button (label + tip padding) */
+.btn-primary::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--btn-brass);
+    background-image: none;
+
+    -webkit-mask-image: url("../images/path1.svg");
+    mask-image: url("../images/path1.svg");
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+
+    transition: background-color var(--transition-standard);
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:focus-visible,
+.btn-primary:active,
+.btn-primary.active,
+.btn-primary:active:focus {
+    color: var(--espresso);
+    background-color: transparent;
+}
+
+.btn-primary:hover::before,
+.btn-primary:focus-visible::before {
+    background-color: var(--btn-brass-hover);
+}
+
+.btn-primary:focus-visible {
+    outline: none;
+    filter:
+        drop-shadow(0 0 0.5px var(--espresso))
+        drop-shadow(0 0 2px var(--antique-brass))
+        drop-shadow(0 0 4px var(--petrol-blue));
+}
+
+.btn-secondary,
+.btn-outline-secondary {
+    border-radius: var(--radius-small);
+}
+
 @media (max-width: 768px) {
     :root {
         --page-padding: 20px;
         --font-size-h1: 2.5rem;
     }
 }
+

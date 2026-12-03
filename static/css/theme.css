@@ -167,49 +167,82 @@ a {
 
 /* ----------------------------------------
     BUTTONS
+   ----------------------------------------
+
+   Primary buttons use an SVG silhouette as a CSS mask.
+   Designers pick a shape via modifier class (or change the default).
+
+   Files:  static/images/buttons/<name>.svg
+   Docs:   static/images/buttons/README.md
+   Preview:/design/buttons/
    ---------------------------------------- */
 
 .btn-primary {
-    /* Tip regions of path1.svg ~eat the outer ~30% per side when stretched.
-       Padding is %-based so the label stays in the solid center as width changes. */
-    --btn-brass: var(--antique-brass);
-    --btn-brass-hover: #c9a96a;
-    --btn-brass-active: #9a7a48;
+    /* Default shape — change this one line to switch site-wide */
+    --btn-shape: url("../images/buttons/plaque.svg");
     --btn-tip-x: 4%;
     --btn-tip-y: 8%;
 
-    /* Override Bootstrap's blue background so :hover/:active/:focus
-       never paint a rectangular blue layer outside the SVG mask. */
+    /* Stretch/squash the silhouette (1 = match button box).
+       Applied via scaleX/scaleY on ::before so axes stay independent.
+       (Percentage height + mask intrinsic ratio was coupling them.) */
+    --btn-shape-scale-x: 1;
+    --btn-shape-scale-y: 1;
+
+    --btn-brass: var(--antique-brass);
+    --btn-brass-hover: #c9a96a;
+    --btn-brass-active: #9a7a48;
+
+    /* Kill Bootstrap's blue rectangular paint outside the mask */
+    --bs-btn-color: var(--espresso);
     --bs-btn-bg: transparent;
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-color: var(--espresso);
+    --bs-btn-hover-bg: transparent;
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-focus-shadow-rgb: 181, 148, 91;
+    --bs-btn-active-color: var(--espresso);
+    --bs-btn-active-bg: transparent;
+    --bs-btn-active-border-color: transparent;
+    --bs-btn-active-shadow: none;
 
     position: relative;
     z-index: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    overflow: visible;
 
-    /* for a reason I can't explain, this prevents a "jump" on hover */
-    border: none; 
+    /* Prevents layout jump on hover vs Bootstrap borders */
+    border: none;
     border-radius: 0;
+    box-shadow: none;
 
-    /* Keep label clear of pointed ends; grows with button width */
+    /* Keep label clear of pointed ends; %-padding scales with width */
     padding: var(--btn-tip-y) var(--btn-tip-x);
     line-height: 1.15;
+    white-space: nowrap;
     color: var(--espresso);
+    background-color: transparent;
+    background-image: none;
 
+    transition:
+        color var(--transition-standard),
+        filter var(--transition-standard);
 }
 
-/* Shape layer: sized to the full button (label + tip padding) */
+/* Shape layer: always fills the button box, then scaleX/Y independently */
 .btn-primary::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
+    box-sizing: border-box;
     background-color: var(--btn-brass);
     background-image: none;
 
-    -webkit-mask-image: url("../images/path1.svg");
-    mask-image: url("../images/path1.svg");
+    -webkit-mask-image: var(--btn-shape);
+    mask-image: var(--btn-shape);
     -webkit-mask-size: 100% 100%;
     mask-size: 100% 100%;
     -webkit-mask-repeat: no-repeat;
@@ -217,7 +250,36 @@ a {
     -webkit-mask-position: center;
     mask-position: center;
 
+    transform: scaleX(var(--btn-shape-scale-x)) scaleY(var(--btn-shape-scale-y));
+    transform-origin: center center;
+
     transition: background-color var(--transition-standard);
+}
+
+/* Scale demos for /design/buttons/ */
+.btn-scale-wide {
+    --btn-shape-scale-x: 1.35;
+    --btn-shape-scale-y: 0.65;
+}
+
+.btn-scale-tall {
+    --btn-shape-scale-x: 0.55;
+    --btn-shape-scale-y: 1.6;
+}
+
+/* --- Shape modifiers (add beside btn btn-primary) ---
+   Only override scales here when a shape needs its own default thickness. */
+
+.btn-shape-plaque {
+    --btn-shape: url("../images/buttons/plaque.svg");
+    --btn-tip-x: 4%;
+    --btn-tip-y: 8%;
+}
+
+.btn-shape-banner {
+    --btn-shape: url("../images/buttons/banner.svg");
+    --btn-tip-x: 10%;
+    --btn-tip-y: 8%;
 }
 
 .btn-primary:hover,
@@ -226,8 +288,11 @@ a {
 .btn-primary:active,
 .btn-primary.active,
 .btn-primary:active:focus {
+    border: none;
     color: var(--espresso);
     background-color: transparent;
+    background-image: none;
+    box-shadow: none;
 }
 
 .btn-primary:hover::before,
@@ -241,6 +306,11 @@ a {
         drop-shadow(0 0 0.5px var(--espresso))
         drop-shadow(0 0 2px var(--antique-brass))
         drop-shadow(0 0 4px var(--petrol-blue));
+}
+
+.btn-primary:active::before,
+.btn-primary.active::before {
+    background-color: var(--btn-brass-active);
 }
 
 .btn-secondary,

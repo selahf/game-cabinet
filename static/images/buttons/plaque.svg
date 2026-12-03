@@ -2,7 +2,7 @@
    xmlns="http://www.w3.org/2000/svg"
    viewBox="0 0 104.15658 47.873848"
    fill="none">
-  <!-- Rotated 90° CW so the plaque reads horizontally on buttons -->
+  <!-- Horizontal ornate plaque (from path1, rotated 90° CW) -->
   <g transform="translate(104.15658, 0) rotate(90)">
     <path
        fill="#000"

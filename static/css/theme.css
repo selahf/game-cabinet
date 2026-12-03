@@ -41,7 +41,7 @@
         TYPOGRAPHY
        ---------------------------------------- */
 
-    --font-heading: "Lora", serif;
+    --font-heading: "Bitter", serif;
     --font-body: "Inter", sans-serif;
 
     --font-size-h1: 3.5rem;
@@ -132,13 +132,13 @@ body {
 h1, h2, h3 {
     margin: 0;
     font-family: var(--font-heading);
-    font-weight: 500;
+    font-weight: 600;
 }
 
 h1 {
     font-size: var(--font-size-h1);
     line-height: var(--line-height-h1);
-    letter-spacing: -0.02em;
+    letter-spacing: 0.01em;
 }
 
 h2 {

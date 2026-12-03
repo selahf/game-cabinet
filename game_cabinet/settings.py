@@ -130,8 +130,11 @@ LOGIN_REDIRECT_URL = "collection:home"
 LOGOUT_REDIRECT_URL = "collection:home"
 
 # configure media storage
-MEDIA_URL  = "/media/"
+MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 # user authentication
 AUTH_USER_MODEL = "accounts.MyUser"
+
+# print email messages to console
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"

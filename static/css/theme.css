@@ -1,20 +1,14 @@
 /*
-    DESIGN SYSTEM
+    DESIGN SYSTEM — Game Cabinet
 
-    Purpose: Define the global visual language of the portfolio.
+    Global visual language:
+    - Color, type, spacing, radius, glass, shadow, motion tokens
+    - Base element styles
+    - Button components (primary SVG masks, secondary poly)
 
-    This file contains:
-    - Color variables
-    - Typography
-    - Spacing scale
-    - Layout variables
-    - Border radius variables
-    - Glassmorphism settings
-    - Shadows
-    - Transitions
-
-    Individual components should use these variables rather than
-    defining their own design values whenever possible.
+    Prefer tokens over one-off values in components.
+    Button docs: static/images/buttons/README.md
+    Live preview: /design/buttons/
 */
 
 :root {
@@ -23,19 +17,27 @@
         COLORS
        ---------------------------------------- */
 
-    --mahogany: #4A1E1B; /* primary brand color */
-
-    --espresso: #231916; /* text color */
-    --antique-ivory: #F2EAD9; /* background color */
-
-    --cabinet-glass: #D8DFDC; /* panel color */
-    --cabinet-glass-tint: rgba(216, 223, 220, 0.18); /* for translucent glass panels */
-
-    --antique-brass: #B5945B; /* primary accent color */
-    --garnet: #7A232D; /* secondary accent */
-    --petrol-blue: #32525C; /* secondary accent */
-
+    --mahogany: #4A1E1B; /* brand */
+    --espresso: #231916; /* text */
+    --antique-ivory: #F2EAD9; /* page background */
+    --cabinet-glass: #D8DFDC; /* panels */
+    --cabinet-glass-tint: rgba(216, 223, 220, 0.18);
+    --antique-brass: #B5945B; /* primary accent */
+    --garnet: #7A232D;
+    --petrol-blue: #32525C;
     --white: #FFFFFF;
+
+    /* Semantic aliases */
+    --color-background: var(--antique-ivory);
+    --color-text: var(--espresso);
+
+    /* Button palette (derived) */
+    --btn-brass: var(--antique-brass);
+    --btn-brass-hover: #c9a96a;
+    --btn-brass-active: #9a7a48;
+    --btn-mahogany: var(--mahogany);
+    --btn-mahogany-hover: #5c2a26;
+    --btn-mahogany-active: #3a1613;
 
     /* ----------------------------------------
         TYPOGRAPHY
@@ -57,7 +59,7 @@
     --line-height-small: 1.5;
 
     /* ----------------------------------------
-        SPACING (8px Grid System)
+        SPACING (8px grid)
        ---------------------------------------- */
 
     --space-1: 4px;
@@ -86,32 +88,26 @@
     --radius-large: 32px;
 
     /* ----------------------------------------
-        GLASSMORPHISM
+        GLASS / SHADOW / MOTION
        ---------------------------------------- */
 
     --glass-border: rgba(255, 255, 255, 1);
     --glass-blur: 12px;
 
-    /* ----------------------------------------
-        SHADOWS
-       ---------------------------------------- */
-
     --shadow-soft: 0 8px 24px rgba(38, 51, 44, 0.08);
     --shadow-hover: 0 12px 28px rgba(38, 51, 44, 0.12);
-
-    /* ----------------------------------------
-        TRANSITIONS
-       ---------------------------------------- */
 
     --transition-fast: 150ms ease;
     --transition-standard: 200ms ease;
 }
 
 /* ========================================
-   GLOBAL BASE STYLES
+   BASE
    ======================================== */
 
-* {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
 }
 
@@ -123,13 +119,14 @@ body {
     margin: 0;
     background-color: var(--color-background);
     color: var(--color-text);
-
     font-family: var(--font-body);
     font-size: var(--font-size-body);
     line-height: var(--line-height-body);
 }
 
-h1, h2, h3 {
+h1,
+h2,
+h3 {
     margin: 0;
     font-family: var(--font-heading);
     font-weight: 600;
@@ -165,35 +162,79 @@ a {
     text-decoration: none;
 }
 
-/* ----------------------------------------
-    BUTTONS
-   ----------------------------------------
+/* ========================================
+   BUTTONS — shared reset
+   ========================================
 
-   Primary buttons use an SVG silhouette as a CSS mask.
-   Designers pick a shape via modifier class (or change the default).
+   Normalize <a class="btn"> and <button class="btn"> so UA chrome
+   does not shift clip-path / mask geometry by a pixel.
+   ======================================== */
 
-   Files:  static/images/buttons/<name>.svg
-   Docs:   static/images/buttons/README.md
-   Preview:/design/buttons/
-   ---------------------------------------- */
+.btn-primary,
+.btn-secondary,
+.btn-outline-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+
+    appearance: none;
+    -webkit-appearance: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    line-height: 1.15;
+    white-space: nowrap;
+    text-decoration: none;
+    font: inherit;
+    cursor: pointer;
+
+    transition:
+        background-color var(--transition-standard),
+        color var(--transition-standard),
+        filter var(--transition-standard);
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:focus-visible,
+.btn-primary:active,
+.btn-primary.active,
+.btn-primary:active:focus,
+.btn-secondary:hover,
+.btn-secondary:focus,
+.btn-secondary:focus-visible,
+.btn-secondary:active,
+.btn-secondary.active,
+.btn-secondary:active:focus,
+.btn-outline-secondary:hover,
+.btn-outline-secondary:focus,
+.btn-outline-secondary:focus-visible,
+.btn-outline-secondary:active,
+.btn-outline-secondary.active,
+.btn-outline-secondary:active:focus {
+    border: 0;
+    box-shadow: none;
+}
+
+/* ========================================
+   PRIMARY — brass SVG mask silhouettes
+   ========================================
+
+   Default shape: --btn-shape on .btn-primary
+   Per-control:   .btn-shape-button1 … button5
+   Scale demos:   .btn-scale-wide / .btn-scale-tall
+   ======================================== */
 
 .btn-primary {
-    /* Default shape — change this one line to switch site-wide */
     --btn-shape: url("../images/buttons/button1.svg");
     --btn-tip-x: 4%;
     --btn-tip-y: 8%;
-
-    /* Stretch/squash the silhouette (1 = match button box).
-       Applied via scaleX/scaleY on ::before so axes stay independent.
-       (Percentage height + mask intrinsic ratio was coupling them.) */
     --btn-shape-scale-x: 1;
     --btn-shape-scale-y: 1;
 
-    --btn-brass: var(--antique-brass);
-    --btn-brass-hover: #c9a96a;
-    --btn-brass-active: #9a7a48;
-
-    /* Kill Bootstrap's blue rectangular paint outside the mask */
+    /* Neutralize Bootstrap primary blue on the rectangular box */
     --bs-btn-color: var(--espresso);
     --bs-btn-bg: transparent;
     --bs-btn-border-color: transparent;
@@ -208,38 +249,25 @@ a {
 
     position: relative;
     z-index: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    isolation: isolate;
     overflow: visible;
 
-    /* Prevents layout jump on hover vs Bootstrap borders */
-    border: none;
-    border-radius: 0;
-    box-shadow: none;
-
-    /* Keep label clear of pointed ends; %-padding scales with width */
     padding: var(--btn-tip-y) var(--btn-tip-x);
-    line-height: 1.15;
-    white-space: nowrap;
     color: var(--espresso);
     background-color: transparent;
     background-image: none;
-
-    transition:
-        color var(--transition-standard),
-        filter var(--transition-standard);
 }
 
-/* Shape layer: always fills the button box, then scaleX/Y independently */
+/* Brass plaque behind the label; mask + independent axis scale */
 .btn-primary::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    box-sizing: border-box;
     background-color: var(--btn-brass);
     background-image: none;
+    transform: scaleX(var(--btn-shape-scale-x)) scaleY(var(--btn-shape-scale-y));
+    transform-origin: center center;
 
     -webkit-mask-image: var(--btn-shape);
     mask-image: var(--btn-shape);
@@ -250,25 +278,39 @@ a {
     -webkit-mask-position: center;
     mask-position: center;
 
-    transform: scaleX(var(--btn-shape-scale-x)) scaleY(var(--btn-shape-scale-y));
-    transform-origin: center center;
-
     transition: background-color var(--transition-standard);
 }
 
-/* Scale demos for /design/buttons/ */
-.btn-scale-wide {
-    --btn-shape-scale-x: 1.35;
-    --btn-shape-scale-y: 0.65;
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:focus-visible,
+.btn-primary:active,
+.btn-primary.active,
+.btn-primary:active:focus {
+    color: var(--espresso);
+    background-color: transparent;
+    background-image: none;
 }
 
-.btn-scale-tall {
-    --btn-shape-scale-x: 0.55;
-    --btn-shape-scale-y: 1.6;
+.btn-primary:hover::before,
+.btn-primary:focus-visible::before {
+    background-color: var(--btn-brass-hover);
 }
 
-/* --- Shape modifiers (add beside btn btn-primary) ---
-   Only override scales here when a shape needs its own default thickness. */
+.btn-primary:active::before,
+.btn-primary.active::before {
+    background-color: var(--btn-brass-active);
+}
+
+.btn-primary:focus-visible {
+    outline: none;
+    filter:
+        drop-shadow(0 0 0.5px var(--espresso))
+        drop-shadow(0 0 2px var(--antique-brass))
+        drop-shadow(0 0 4px var(--petrol-blue));
+}
+
+/* --- Shape modifiers --- */
 
 .btn-shape-button1 {
     --btn-shape: url("../images/buttons/button1.svg");
@@ -300,41 +342,198 @@ a {
     --btn-tip-y: 8%;
 }
 
-.btn-primary:hover,
-.btn-primary:focus,
-.btn-primary:focus-visible,
-.btn-primary:active,
-.btn-primary.active,
-.btn-primary:active:focus {
-    border: none;
-    color: var(--espresso);
-    background-color: transparent;
-    background-image: none;
-    box-shadow: none;
+/* --- Scale helpers (preview / experiments) --- */
+
+.btn-scale-wide {
+    --btn-shape-scale-x: 1.35;
+    --btn-shape-scale-y: 0.65;
 }
 
-.btn-primary:hover::before,
-.btn-primary:focus-visible::before {
-    background-color: var(--btn-brass-hover);
+.btn-scale-tall {
+    --btn-shape-scale-x: 0.55;
+    --btn-shape-scale-y: 1.6;
 }
 
-.btn-primary:focus-visible {
-    outline: none;
-    filter:
-        drop-shadow(0 0 0.5px var(--espresso))
-        drop-shadow(0 0 2px var(--antique-brass))
-        drop-shadow(0 0 4px var(--petrol-blue));
-}
+/* ========================================
+   SECONDARY — mahogany pointed hex
+   ========================================
 
-.btn-primary:active::before,
-.btn-primary.active::before {
-    background-color: var(--btn-brass-active);
-}
+   .btn-secondary         solid fill, ivory label
+   .btn-outline-secondary even ring, mahogany label → solid on hover
+   ======================================== */
 
 .btn-secondary,
 .btn-outline-secondary {
-    border-radius: var(--radius-small);
+    --btn-poly-tip: 12px;
+    --btn-poly-clip: polygon(
+        var(--btn-poly-tip) 0,
+        calc(100% - var(--btn-poly-tip)) 0,
+        100% 50%,
+        calc(100% - var(--btn-poly-tip)) 100%,
+        var(--btn-poly-tip) 100%,
+        0 50%
+    );
+
+    /*
+      Outline inner path: parallel inset of the outer hex on the SAME box.
+      Tuned for typical control heights (~36–44px):
+        horizontal edges → d from top/bottom
+        tips             → ~1.17d (miter)
+        top corners      → tip + ~0.55d
+    */
+    --btn-outline-width: 2.5px;
+    --btn-outline-fill: var(--bs-body-bg, var(--color-background));
+    --btn-poly-clip-inner: polygon(
+        calc(var(--btn-poly-tip) + var(--btn-outline-width) * 0.55)
+            var(--btn-outline-width),
+        calc(100% - var(--btn-poly-tip) - var(--btn-outline-width) * 0.55)
+            var(--btn-outline-width),
+        calc(100% - var(--btn-outline-width) * 1.17)
+            50%,
+        calc(100% - var(--btn-poly-tip) - var(--btn-outline-width) * 0.55)
+            calc(100% - var(--btn-outline-width)),
+        calc(var(--btn-poly-tip) + var(--btn-outline-width) * 0.55)
+            calc(100% - var(--btn-outline-width)),
+        calc(var(--btn-outline-width) * 1.17)
+            50%
+    );
+
+    padding: 0.5rem 1.5rem;
 }
+
+/* --- Solid secondary --- */
+
+.btn-secondary {
+    --bs-btn-color: var(--antique-ivory);
+    --bs-btn-bg: var(--btn-mahogany);
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-color: var(--antique-ivory);
+    --bs-btn-hover-bg: var(--btn-mahogany-hover);
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-focus-shadow-rgb: 74, 30, 27;
+    --bs-btn-active-color: var(--antique-ivory);
+    --bs-btn-active-bg: var(--btn-mahogany-active);
+    --bs-btn-active-border-color: transparent;
+    --bs-btn-active-shadow: none;
+
+    color: var(--antique-ivory);
+    background-color: var(--btn-mahogany);
+    background-image: none;
+    clip-path: var(--btn-poly-clip);
+}
+
+.btn-secondary:hover,
+.btn-secondary:focus,
+.btn-secondary:focus-visible,
+.btn-secondary:active,
+.btn-secondary.active,
+.btn-secondary:active:focus {
+    color: var(--antique-ivory);
+    background-color: var(--btn-mahogany-hover);
+    background-image: none;
+}
+
+.btn-secondary:active,
+.btn-secondary.active {
+    background-color: var(--btn-mahogany-active);
+}
+
+.btn-secondary:focus-visible {
+    outline: none;
+    filter:
+        drop-shadow(0 0 0.5px var(--espresso))
+        drop-shadow(0 0 2px var(--mahogany))
+        drop-shadow(0 0 4px var(--antique-brass));
+}
+
+/* --- Outline secondary --- */
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--btn-mahogany);
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-color: var(--antique-ivory);
+    --bs-btn-hover-bg: transparent;
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-focus-shadow-rgb: 74, 30, 27;
+    --bs-btn-active-color: var(--antique-ivory);
+    --bs-btn-active-bg: transparent;
+    --bs-btn-active-border-color: transparent;
+    --bs-btn-active-shadow: none;
+
+    position: relative;
+    z-index: 0;
+    isolation: isolate;
+
+    color: var(--btn-mahogany);
+    background-color: transparent;
+    background-image: none;
+}
+
+.btn-outline-secondary::before,
+.btn-outline-secondary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    /* Stable layer — reduces first-paint clip-path glitches on <button> */
+    transform: translateZ(0);
+    transition:
+        background-color var(--transition-standard),
+        opacity var(--transition-standard);
+}
+
+.btn-outline-secondary::before {
+    z-index: -2;
+    background-color: var(--btn-mahogany);
+    clip-path: var(--btn-poly-clip);
+}
+
+.btn-outline-secondary::after {
+    z-index: -1;
+    background-color: var(--btn-outline-fill);
+    clip-path: var(--btn-poly-clip-inner);
+}
+
+.btn-outline-secondary:hover,
+.btn-outline-secondary:focus,
+.btn-outline-secondary:focus-visible,
+.btn-outline-secondary:active,
+.btn-outline-secondary.active,
+.btn-outline-secondary:active:focus {
+    color: var(--antique-ivory);
+    background-color: transparent;
+    background-image: none;
+}
+
+.btn-outline-secondary:hover::before,
+.btn-outline-secondary:focus-visible::before {
+    background-color: var(--btn-mahogany-hover);
+}
+
+.btn-outline-secondary:active::before,
+.btn-outline-secondary.active::before {
+    background-color: var(--btn-mahogany-active);
+}
+
+.btn-outline-secondary:hover::after,
+.btn-outline-secondary:focus-visible::after,
+.btn-outline-secondary:active::after,
+.btn-outline-secondary.active::after {
+    opacity: 0;
+}
+
+.btn-outline-secondary:focus-visible {
+    outline: none;
+    filter:
+        drop-shadow(0 0 0.5px var(--espresso))
+        drop-shadow(0 0 2px var(--mahogany))
+        drop-shadow(0 0 4px var(--antique-brass));
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
 
 @media (max-width: 768px) {
     :root {
@@ -342,4 +541,3 @@ a {
         --font-size-h1: 2.5rem;
     }
 }
-

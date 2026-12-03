@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 40" fill="none">
+  <!--
+    Pointed-hex ring. Stretch freely; stroke stays constant screen width
+    because of vector-effect=non-scaling-stroke.
+    Points inset slightly so the stroke is not clipped by the viewBox.
+  -->
+  <polygon
+    points="9,1.25 91,1.25 98.5,20 91,38.75 9,38.75 1.5,20"
+    fill="none"
+    stroke="#4A1E1B"
+    stroke-width="2.5"
+    stroke-linejoin="miter"
+    stroke-miterlimit="8"
+    vector-effect="non-scaling-stroke"
+  />
+</svg>

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="mb-5">
+    <h1>Primary button shapes</h1>
+    <p class="mb-3">
+        Live preview for designers. Each row uses the same labels with a different
+        SVG silhouette. Prefer comparing here, then set the site default in
+        <code>static/css/theme.css</code> (<code>--btn-shape</code> on
+        <code>.btn-primary</code>).
+    </p>
+    <p class="small-text mb-4">
+        Designer docs &amp; markup examples:
+        <code>static/images/buttons/README.md</code>
+    </p>
+</section>
+
+<section class="mb-5">
+    <h2 class="mb-3">plaque <span class="small-text">(default)</span></h2>
+    <p class="mb-2"><code>btn btn-primary</code> or <code>btn btn-primary btn-shape-plaque</code></p>
+    <p class="d-flex flex-wrap gap-3 align-items-center mb-0">
+        <a href="#" class="btn btn-primary btn-shape-plaque">Log In</a>
+        <a href="#" class="btn btn-primary btn-shape-plaque">Sign Up</a>
+        <a href="#" class="btn btn-primary btn-shape-plaque">Manage Collection</a>
+        <button type="button" class="btn btn-primary btn-shape-plaque">Save</button>
+    </p>
+</section>
+
+<section class="mb-5">
+    <h2 class="mb-3">banner</h2>
+    <p class="mb-2"><code>btn btn-primary btn-shape-banner</code></p>
+    <p class="d-flex flex-wrap gap-3 align-items-center mb-0">
+        <a href="#" class="btn btn-primary btn-shape-banner">Log In</a>
+        <a href="#" class="btn btn-primary btn-shape-banner">Sign Up</a>
+        <a href="#" class="btn btn-primary btn-shape-banner">Manage Collection</a>
+        <button type="button" class="btn btn-primary btn-shape-banner">Save</button>
+    </p>
+</section>
+
+<section class="mb-5">
+    <h2 class="mb-3">Default only (no shape class)</h2>
+    <p class="mb-2">Whatever <code>.btn-primary</code> currently sets as <code>--btn-shape</code>.</p>
+    <p class="d-flex flex-wrap gap-3 align-items-center mb-0">
+        <a href="#" class="btn btn-primary">Log In</a>
+        <a href="#" class="btn btn-primary">Manage Collection</a>
+    </p>
+</section>
+
+<section class="mb-5">
+    <h2 class="mb-3">Scale axes (independent X / Y)</h2>
+    <p class="mb-2">
+        Same shape; only <code>--btn-shape-scale-x</code> /
+        <code>--btn-shape-scale-y</code> change. Wide and tall should look different.
+    </p>
+    <p class="d-flex flex-wrap gap-3 align-items-center mb-3">
+        <a href="#" class="btn btn-primary btn-shape-plaque">Scale 1 × 1</a>
+        <a href="#" class="btn btn-primary btn-shape-plaque btn-scale-wide">Wide 1.35 × 0.65</a>
+        <a href="#" class="btn btn-primary btn-shape-plaque btn-scale-tall">Tall 0.55 × 1.6</a>
+    </p>
+    <p class="d-flex flex-wrap gap-3 align-items-center mb-0">
+        <a href="#" class="btn btn-primary btn-shape-banner">Banner 1 × 1</a>
+        <a href="#" class="btn btn-primary btn-shape-banner btn-scale-wide">Banner wide</a>
+        <a href="#" class="btn btn-primary btn-shape-banner btn-scale-tall">Banner tall</a>
+    </p>
+</section>
+
+{% endblock content %}

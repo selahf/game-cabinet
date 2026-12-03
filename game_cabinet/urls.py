@@ -18,11 +18,17 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path, include
+from django.views.generic import TemplateView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include("django.contrib.auth.urls")),
     path("accounts/", include("accounts.urls")),
+    path(
+        "design/buttons/",
+        TemplateView.as_view(template_name="design/button_shapes.html"),
+        name="design_buttons",
+    ),
     path("", include("collection.urls")),
 ]
 

@@ -3,16 +3,34 @@
 {% block content %}
 
 <section class="mb-5">
-    <h1>Primary button shapes</h1>
+    <h1>UI styles</h1>
     <p class="mb-3">
-        Live preview for designers. Each row uses the same labels with a different
-        SVG silhouette. Prefer comparing here, then set the site default in
-        <code>static/css/theme.css</code> (<code>--btn-shape</code> on
-        <code>.btn-primary</code>).
+        Live preview for designers — buttons, outlines, and text links.
+        Tokens live in <code>static/css/theme.css</code>.
+        Button shape docs: <code>static/images/buttons/README.md</code>.
     </p>
-    <p class="small-text mb-4">
-        Designer docs &amp; markup examples:
-        <code>static/images/buttons/README.md</code>
+</section>
+
+<section class="mb-5">
+    <h2 class="mb-3">text links</h2>
+    <p class="mb-2">
+        Default content links (<code>a:not(.btn)</code>): petrol-blue text,
+        brass underline + slight grow on hover, slight shrink on press.
+        Heading links keep title color but still get the underline/motion.
+    </p>
+    <p class="mb-3">
+        In a sentence, open the
+        <a href="#">catalogue</a>
+        or jump to your
+        <a href="#">collection</a>.
+        Standalone:
+        <a href="#">View game details</a>
+        ·
+        <a href="#">Edit profile</a>
+    </p>
+    <p class="mb-0">
+        <code>&lt;a href="/games/"&gt;catalogue&lt;/a&gt;</code>
+        — do not put <code>btn</code> on text links.
     </p>
 </section>
 

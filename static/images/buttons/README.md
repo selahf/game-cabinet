@@ -14,15 +14,18 @@ Brass color, hover, and active states come from CSS — not from the SVG fill.
 
 ## Current shapes
 
-| File | CSS class | Default? | Tip padding (`--btn-tip-x` / `y`) | Default scale (`x` / `y`) | Description |
+| File | CSS class | Default? | Tip padding (`--btn-tip-x` / `y`) | Default scale (`x` / `y`) | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `plaque.svg` | `btn-shape-plaque` | **Yes** (site default) | `4%` / `8%` | `1` / `1` | Ornate multi-lobe plaque; horizontal silhouette |
-| `banner.svg` | `btn-shape-banner` | No | `10%` / `8%` | `1` / `1` | Banner / end-cap style; more side inset for tips |
+| `button1.svg` | `btn-shape-button1` | **Yes** | `4%` / `8%` | `1` / `1` | Ornate multi-lobe plaque |
+| `button2.svg` | `btn-shape-button2` | No | `10%` / `8%` | `1` / `1` | Banner / end-cap style |
+| `button3.svg` | `btn-shape-button3` | No | `8%` / `8%` | `1` / `1` | Stepped / block ends |
+| `button4.svg` | `btn-shape-button4` | No | `8%` / `8%` | `1` / `1` | Notch / bracket ends |
+| `button5.svg` | `btn-shape-button5` | No | `8%` / `8%` | `1` / `1` | Curved ornamental ends |
 
 **Site default** is set on `.btn-primary` in `theme.css`:
 
 ```css
---btn-shape: url("../images/buttons/plaque.svg");
+--btn-shape: url("../images/buttons/button1.svg");
 --btn-tip-x: 4%;
 --btn-tip-y: 8%;
 --btn-shape-scale-x: 1;
@@ -40,26 +43,24 @@ Shape classes override `--btn-shape` and tip padding (and may override scale if 
 **One control** — add a shape class next to `btn btn-primary`:
 
 ```html
-<!-- Site default (currently plaque) -->
+<!-- Site default (currently button1) -->
 <a href="/login/" class="btn btn-primary">Log In</a>
 
 <!-- Explicit -->
-<a href="/login/" class="btn btn-primary btn-shape-plaque">Log In</a>
-<a href="/signup/" class="btn btn-primary btn-shape-banner">Sign Up</a>
-<button type="submit" class="btn btn-primary btn-shape-banner">Save</button>
+<a href="/login/" class="btn btn-primary btn-shape-button1">Log In</a>
+<a href="/signup/" class="btn btn-primary btn-shape-button2">Sign Up</a>
+<button type="submit" class="btn btn-primary btn-shape-button5">Save</button>
 ```
 
 ### Side-by-side comparison
 
 ```html
 <p>
-  <a href="#" class="btn btn-primary btn-shape-plaque">Plaque — Log In</a>
-  <a href="#" class="btn btn-primary btn-shape-banner">Banner — Log In</a>
-</p>
-
-<p>
-  <a href="#" class="btn btn-primary btn-shape-plaque">Manage Collection</a>
-  <a href="#" class="btn btn-primary btn-shape-banner">Manage Collection</a>
+  <a href="#" class="btn btn-primary btn-shape-button1">button1</a>
+  <a href="#" class="btn btn-primary btn-shape-button2">button2</a>
+  <a href="#" class="btn btn-primary btn-shape-button3">button3</a>
+  <a href="#" class="btn btn-primary btn-shape-button4">button4</a>
+  <a href="#" class="btn btn-primary btn-shape-button5">button5</a>
 </p>
 ```
 
@@ -94,8 +95,8 @@ Independent X/Y scaling of the **brass silhouette only** (label box stays the sa
     --btn-shape-scale-y: 2;
 }
 
-/* Thinner banner only */
-.btn-shape-banner {
+/* Thinner button2 only */
+.btn-shape-button2 {
     --btn-shape-scale-y: 0.75;
 }
 ```
@@ -108,8 +109,8 @@ Independent X/Y scaling of the **brass silhouette only** (label box stays the sa
 | `btn-scale-tall` | `0.55` | `1.6` |
 
 ```html
-<a class="btn btn-primary btn-shape-plaque btn-scale-wide">Wide</a>
-<a class="btn btn-primary btn-shape-plaque btn-scale-tall">Tall</a>
+<a class="btn btn-primary btn-shape-button1 btn-scale-wide">Wide</a>
+<a class="btn btn-primary btn-shape-button1 btn-scale-tall">Tall</a>
 ```
 
 - **&lt; 1** shrinks that axis  
@@ -127,8 +128,8 @@ Independent X/Y scaling of the **brass silhouette only** (label box stays the sa
 5. Register in `static/css/theme.css`:
 
 ```css
-.btn-shape-my-shape {
-    --btn-shape: url("../images/buttons/my-shape.svg");
+.btn-shape-button6 {
+    --btn-shape: url("../images/buttons/button6.svg");
     --btn-tip-x: 10%;
     --btn-tip-y: 8%;
     /* optional: --btn-shape-scale-x / --btn-shape-scale-y */

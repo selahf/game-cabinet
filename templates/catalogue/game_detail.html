@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="form-container">
+
+    <h1>{{ collection_item.item.name }}</h1>
+
+    <p>View the game information and collection details below.</p>
+
+    <div class="game-entry">
+
+        <p>
+            <strong>Collection:</strong>
+            {{ collection_item.collection.name }}
+        </p>
+
+        <p>
+            <strong>Publisher:</strong>
+            {{ collection_item.item.publisher|default:"Unknown" }}
+        </p>
+
+        <p>
+            <strong>Year Published:</strong>
+            {{ collection_item.item.game.year_published|default:"Unknown" }}
+        </p>
+
+        <p>
+            <strong>Genres:</strong>
+            {% for genre in collection_item.item.game.genres.all %}
+            {{ genre.name }}{% if not forloop.last %}, {% endif %}
+            {% empty %}
+            Not specified
+            {% endfor %}
+        </p>
+
+        <p>
+            <strong>Players:</strong>
+            {% if collection_item.item.game.min_players and collection_item.item.game.max_players %}
+            {{ collection_item.item.game.min_players }}–{{ collection_item.item.game.max_players }}
+            {% else %}
+            Not specified
+            {% endif %}
+        </p>
+
+        <p>
+            <strong>Play Time:</strong>
+            {% if collection_item.item.game.play_time_minutes %}
+            {{ collection_item.item.game.play_time_minutes }} minutes
+            {% else %}
+            Not specified
+            {% endif %}
+        </p>
+
+        <p>
+            <strong>Minimum Age:</strong>
+            {% if collection_item.item.game.min_age %}
+            {{ collection_item.item.game.min_age }}+
+            {% else %}
+            Not specified
+            {% endif %}
+        </p>
+
+        <p>
+            <strong>Complexity:</strong>
+            {% if collection_item.item.game.complexity %}
+            {{ collection_item.item.game.complexity }}/5
+            {% else %}
+            Not specified
+            {% endif %}
+        </p>
+
+        {% if collection_item.family_favorite %}
+        <p>★ Family Favorite!</p>
+        {% endif %}
+
+        {% if collection_item.notes %}
+        <p>
+            <strong>Notes:</strong>
+            {{ collection_item.notes }}
+        </p>
+        {% endif %}
+
+
+    </div>
+    <a href="{% url 'collection:game_list' %}">
+        View all Games
+    </a>
+</div>
+
+{% endblock content %}

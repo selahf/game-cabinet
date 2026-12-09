@@ -571,6 +571,28 @@ h3 a:not(.btn):focus-visible {
 }
 
 /* ========================================
+   ALERTS — flash messages in base.html
+   ======================================== */
+
+.alert {
+    --bs-alert-border-radius: var(--radius-small);
+    border: 0;
+    border-left: 4px solid var(--antique-brass);
+    font-family: var(--font-body);
+    box-shadow: var(--shadow-soft);
+}
+
+.alert-success {
+    --bs-alert-color: var(--petrol-blue);
+    --bs-alert-bg: rgba(50, 82, 92, 0.12); /* petrol-blue tint */
+}
+
+.alert-danger {
+    --bs-alert-color: var(--garnet);
+    --bs-alert-bg: rgba(122, 35, 45, 0.1); /* garnet tint */
+}
+
+/* ========================================
    RESPONSIVE
    ======================================== */
 

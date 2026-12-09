@@ -22,7 +22,7 @@ def game_list(request):
         .prefetch_related("item__game__genres")
     )
 
-    return render(request, "catalogue/game_list.html", {"games": games})
+    return render(request, "collection/game_list.html", {"games": games})
 
 
 @login_required
@@ -61,7 +61,7 @@ def game_create(request):
 
     return render(
         request,
-        "catalogue/game_form.html",
+        "collection/game_form.html",
         {"game_form": game_form, "collection_form": collection_form},
     )
 
@@ -103,7 +103,7 @@ def collection_item_edit(request, collection_item_id):
 
     return render(
         request,
-        "catalogue/game_edit.html",
+        "collection/game_edit.html",
         {
             "game_form": game_form,
             "collection_form": collection_form,
@@ -133,11 +133,12 @@ def collection_item_delete(request, collection_item_id):
 
     return render(
         request,
-        "catalogue/game_confirm_delete.html",
+        "collection/game_confirm_delete.html",
         {"collection_item": collection_item},
     )
 
 
+@login_required
 def game_detail(request, collection_item_id):
     collection_item = get_object_or_404(
         CollectionItem,
@@ -146,15 +147,8 @@ def game_detail(request, collection_item_id):
         item__game__isnull=False,
     )
 
-    game = collection_item.item.game
-    game_form = GameForm(instance=game)
-    collection_form = CollectionItemForm(instance=collection_item, user=request.user)
     return render(
         request,
-        "catalogue/game_detail.html",
-        {
-            "game_form": game_form,
-            "collection_form": collection_form,
-            "collection_item": collection_item,
-        },
+        "collection/game_detail.html",
+        {"collection_item": collection_item},
     )

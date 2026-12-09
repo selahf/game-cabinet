@@ -1,9 +1,18 @@
 {% extends "base.html" %}
 
+{% block title %}Log In | Game Cabinet{% endblock title %}
+
 {% block content %}
 <h2>Log In</h2>
 <form method="post">{% csrf_token %}
     {{ form }}
     <button type="submit">Log In</button>
 </form>
+
+<p class="mt-3">
+    <a href="{% url 'password_reset' %}">Forgot your password?</a>
+</p>
+<p>
+    Don't have an account? <a href="{% url 'signup' %}">Sign up</a>
+</p>
 {% endblock content %}

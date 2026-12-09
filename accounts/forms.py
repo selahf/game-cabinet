@@ -7,6 +7,20 @@ from collection.models import Collection
 User = get_user_model()
 
 
+def clean_unique_email(email, instance=None):
+    """Lowercase the email and reject it if another account already uses it."""
+    email = email.strip().lower()
+
+    existing = User.objects.filter(email__iexact=email)
+    if instance is not None and instance.pk:
+        existing = existing.exclude(pk=instance.pk)
+
+    if existing.exists():
+        raise forms.ValidationError("An account with this email already exists.")
+
+    return email
+
+
 class CustomUserCreationForm(UserCreationForm):
 
     # adds a field for a user's first collection during registration
@@ -19,6 +33,9 @@ class CustomUserCreationForm(UserCreationForm):
     class Meta:
         model = User
         fields = ("identifier", "name", "email")
+
+    def clean_email(self):
+        return clean_unique_email(self.cleaned_data["email"])
 
     def save(self, commit=True):
         user = super().save(commit=False)

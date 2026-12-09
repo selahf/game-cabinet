@@ -1,0 +1,99 @@
+/* ========================================
+   BASE
+   ======================================== */
+
+   *,
+   *::before,
+   *::after {
+       box-sizing: border-box;
+   }
+   
+   html {
+       scroll-behavior: smooth;
+   }
+   
+   body {
+       margin: 0;
+       background-color: var(--color-background);
+       color: var(--color-text);
+       font-family: var(--font-body);
+       font-size: var(--font-size-body);
+       line-height: var(--line-height-body);
+   }
+   
+   h1,
+   h2,
+   h3 {
+       margin: 0;
+       font-family: var(--font-heading);
+       font-weight: 600;
+   }
+   
+   h1 {
+       font-size: var(--font-size-h1);
+       line-height: var(--line-height-h1);
+       letter-spacing: 0.01em;
+   }
+   
+   h2 {
+       font-size: var(--font-size-h2);
+       line-height: var(--line-height-h2);
+   }
+   
+   h3 {
+       font-size: var(--font-size-h3);
+       line-height: var(--line-height-h3);
+   }
+   
+   p {
+       margin: 0;
+   }
+   
+   .small-text {
+       font-size: var(--font-size-small);
+       line-height: var(--line-height-small);
+   }
+   
+   /* Text links — not .btn (those keep component colors) */
+   a:not(.btn) {
+       color: var(--petrol-blue);
+       text-decoration: none;
+       text-decoration-color: transparent;
+       text-underline-offset: 0.2em;
+       text-decoration-thickness: 0.08em;
+       /* transform needs a non-inline box; keeps paragraph flow for short links */
+       display: inline-block;
+       transform-origin: center center;
+       transition:
+           color var(--transition-fast),
+           text-decoration-color var(--transition-fast),
+           transform var(--transition-fast);
+   }
+   
+   a:not(.btn):hover,
+   a:not(.btn):focus-visible {
+       color: var(--petrol-blue);
+       text-decoration: underline;
+       text-decoration-color: var(--antique-brass);
+       transform: scale(1.04);
+   }
+   
+   a:not(.btn):active {
+       transform: scale(0.98);
+   }
+   
+   /* Titles stay on the text color; still get brass underline + motion */
+   h1 a:not(.btn),
+   h2 a:not(.btn),
+   h3 a:not(.btn) {
+       color: inherit;
+   }
+   
+   h1 a:not(.btn):hover,
+   h1 a:not(.btn):focus-visible,
+   h2 a:not(.btn):hover,
+   h2 a:not(.btn):focus-visible,
+   h3 a:not(.btn):hover,
+   h3 a:not(.btn):focus-visible {
+       color: inherit;
+   }

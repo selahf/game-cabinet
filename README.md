@@ -44,16 +44,17 @@ able to select existing entries from this catalog or submit new entries for revi
 
 The following features represent the primary goals of the project:
 
-| Feature              | Description                                            | Status  |
-| :------------------- | :----------------------------------------------------- | :------ |
-| User Accounts        | Allow users to create accounts and sign in             | Planned |
-| Game Catalog         | Browse and search a catalog of board games             | Planned |
-| Puzzle Catalog       | Browse and search a catalog of puzzles                 | Planned |
-| Personal Collections | Add games or puzzles to a user's collection            | Planned |
-| Player Profiles      | Create and manage player profiles                      | Planned |
-| Game Sessions        | Record individual instances of playing a game          | Planned |
-| Game Ratings         | Allow players to rate game sessions out of five stars  | Planned |
-| Statistics           | Calculate averages, play counts, and player statistics | Planned |
+| Feature              | Description                                                                   | Status      |
+| :------------------- | :---------------------------------------------------------------------------- | :---------- |
+| User Accounts        | Sign up (auto log-in), log in/out, password change and reset                  | Complete    |
+| Game Catalog         | Browse, search (by title), and filter a read-only catalog of board games      | Planned     |
+| Puzzles              | Add puzzles to a puzzle collection manually (there is no puzzle catalog)      | Planned     |
+| Personal Collections | Add, edit, and remove games in a collection; create game or puzzle collections | In Progress |
+| Favorites            | Favorite games and puzzles; an automatic Favorites list                       | Planned     |
+| Player Profiles      | Create and manage player profiles                                             | Planned     |
+| Game Sessions        | Record a game played, how long it took, and the winner(s)                     | Planned     |
+| Game Ratings         | Rate games and puzzles in your collection out of five stars                   | Planned     |
+| Statistics           | Calculate averages, play counts, and player statistics                        | Planned     |
 
 ## Additional Features
 
@@ -95,28 +96,35 @@ The database will be designed with **scalability** and future feature developmen
 
 ## Technology Stack
 
-The technology stack is currently being determined.
-- Front-end: Django
-- Back-end: Django
+- Front-end: Django templates, Bootstrap 5.3, custom theme (`static/css/theme.css`)
+- Back-end: Django 5.0
 - Database: SQLite
-- Authentication: Django
-- Deployment: Firebase
+- Authentication: Django (custom user model, `accounts.MyUser`)
+- Deployment: run locally; the project is demoed from team members' machines
 - Version Control: Git and GitHub
 
 ## Project Structure
 
-The project directory structure will be documented here as development progresses.
-
-The current project structure is:
 ```
-README.md
+game-cabinet/
+├── game_cabinet/      # project settings and root URLs
+├── accounts/          # custom user model, signup
+├── catalogue/         # Game, Puzzle, and Genre models; game form
+├── collection/        # collections, collection items, favorites, ratings; game pages
+├── gamesessions/      # game session and participant models
+├── templates/         # HTML templates (base layout, pages, registration)
+├── static/            # theme CSS and button images
+├── docs/              # accessibility notes and API research
+├── manage.py
+└── requirements.txt
 ```
 
 ## Getting Started
 
 ### Prerequisites
 
-Installation requirements will be documented as the technology stack is finalized.
+- Python 3.12
+- Git
 
 ### Installation
 
@@ -127,7 +135,7 @@ git clone https://github.com/selahf/game-cabinet
 
 Navigate to the project directory:
 ```
-cd game-closet
+cd game-cabinet
 ```
 
 Install dependencies:
@@ -135,7 +143,30 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-Detailed setup instructions will be added as the project develops.
+Set up your local database (run this again whenever you pull changes that include new migrations):
+```
+python manage.py migrate
+```
+
+Create an admin account for `/admin/` (optional):
+```
+python manage.py createsuperuser
+```
+
+### Running the Site
+
+Start the development server, then open http://127.0.0.1:8000/ in your browser:
+```
+python manage.py runserver
+```
+
+Password reset emails are printed in the terminal running the server, not actually sent.
+
+### Running Tests
+
+```
+python manage.py test
+```
 
 ## Git Workflow and Branching
 

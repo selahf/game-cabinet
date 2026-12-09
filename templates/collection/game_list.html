@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 
+{% block title %}My Game Collection | Game Cabinet{% endblock title %}
+
 {% block content %}
 
 <div class="collection-container">
@@ -18,7 +20,7 @@
 
     <div class="game-entry">
 
-        <h2><a href="{% url 'collection:game_detail' collection_item.pk%}">{{ collection_item.item.name }}</h2>
+        <h2><a href="{% url 'collection:game_detail' collection_item.pk %}">{{ collection_item.item.name }}</a></h2>
 
         <div class="game-actions">
             <a href="{% url 'collection:game_edit' collection_item.pk %}">

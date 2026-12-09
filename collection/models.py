@@ -61,8 +61,8 @@ class Favorite(models.Model):
             )
         ]
 
-        def __str__(self):
-            return f"{self.user.name} - {self.item.name}"
+    def __str__(self):
+        return f"{self.user.name} - {self.item.name}"
 
 class Rating(models.Model):
     user = models.ForeignKey(

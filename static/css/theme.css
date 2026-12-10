@@ -30,6 +30,14 @@
     --petrol-blue: #32525C;
     --white: #FFFFFF;
 
+    /* Button palette (derived) */
+    --btn-brass: var(--antique-brass);
+    --btn-brass-hover: #c9a96a;
+    --btn-brass-active: #9a7a48;
+    --btn-mahogany: var(--mahogany);
+    --btn-mahogany-hover: #5c2a26;
+    --btn-mahogany-active: #3a1613;
+
     /* Semantic aliases */
 
     --color-background: var(--antique-ivory);

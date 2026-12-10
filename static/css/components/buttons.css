@@ -64,7 +64,7 @@
       ======================================== */
    
    .btn-primary {
-       --btn-shape: url("../images/buttons/button1.svg");
+       --btn-shape: url("../../images/buttons/button1.svg");
        --btn-tip-x: 4%;
        --btn-tip-y: 8%;
        --btn-shape-scale-x: 1;
@@ -149,31 +149,31 @@
    /* --- Shape modifiers --- */
    
    .btn-shape-button1 {
-       --btn-shape: url("../images/buttons/button1.svg");
+       --btn-shape: url("/static/images/buttons/button1.svg");
        --btn-tip-x: 4%;
        --btn-tip-y: 8%;
    }
    
    .btn-shape-button2 {
-       --btn-shape: url("../images/buttons/button2.svg");
+       --btn-shape: url("../../images/buttons/button2.svg");
        --btn-tip-x: 10%;
        --btn-tip-y: 8%;
    }
    
    .btn-shape-button3 {
-       --btn-shape: url("../images/buttons/button3.svg");
+       --btn-shape: url("../../images/buttons/button3.svg");
        --btn-tip-x: 8%;
        --btn-tip-y: 8%;
    }
    
    .btn-shape-button4 {
-       --btn-shape: url("../images/buttons/button4.svg");
+       --btn-shape: url("../../images/buttons/button4.svg");
        --btn-tip-x: 8%;
        --btn-tip-y: 8%;
    }
    
    .btn-shape-button5 {
-       --btn-shape: url("../images/buttons/button5.svg");
+       --btn-shape: url("../../images/buttons/button5.svg");
        --btn-tip-x: 8%;
        --btn-tip-y: 8%;
    }

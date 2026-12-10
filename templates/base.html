@@ -29,54 +29,117 @@
     <!-- reusable components -->
     <link rel="stylesheet" href="{% static 'css/components/buttons.css' %}">
     <link rel="stylesheet" href="{% static 'css/components/alerts.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components/navigation.css' %}">
+
+    {% block extra_css %}{% endblock extra_css %}
 </head>
 
 <body>
 
-    <div class="container py-4">
+    <!-- NAVIGATION -->
+    <nav class="navbar navbar-expand-lg navbar-dark cabinet-navbar">
 
-        <header class="mb-4">
-            <h1>
-                <a href="{% url 'collection:home' %}">
-                    Game Cabinet
-                </a>
-            </h1>
-        </header>
+        <div class="container cabinet-navbar-container">
 
-        <nav class="mb-4">
+            <!-- Brand -->
+            <a class="navbar-brand cabinet-brand"
+            href="{% url 'collection:home' %}">
+                <span class="brand-mark">✧</span>
+                Game Cabinet
+            </a>
 
-            {% if user.is_authenticated %}
+            <!-- Mobile menu button -->
+            <button
+                class="navbar-toggler cabinet-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar"
+                aria-expanded="false"
+                aria-label="Toggle navigation"
+            >
+                <span class="navbar-toggler-icon"></span>
+            </button>
 
-                <p>Hi {{ user.name }}!</p>
+            <!-- Navigation links -->
+            <div class="collapse navbar-collapse" id="mainNavbar">
 
-                <div class="d-flex flex-wrap align-items-center gap-3">
-                    <a href="{% url 'collection:game_list' %}">My Collection</a>
-                    <a href="{% url 'password_change' %}">Change Password</a>
+                <ul class="navbar-nav ms-auto align-items-lg-center">
 
-                    <form action="{% url 'logout' %}" method="post">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-outline-secondary">
-                            Log Out
-                        </button>
-                    </form>
-                </div>
+                    <li class="nav-item">
+                        <a class="nav-link cabinet-nav-link"
+                        href="{% url 'collection:home' %}">
+                            Home
+                        </a>
+                    </li>
 
-            {% else %}
+                    {% if user.is_authenticated %}
 
-                <p>You are not logged in.</p>
-                <p>Log in to view your collection.</p>
+                        <li class="nav-item">
+                            <a class="nav-link cabinet-nav-link"
+                            href="{% url 'collection:game_list' %}">
+                                My Collection
+                            </a>
+                        </li>
 
-                <a href="{% url 'login' %}" class="btn btn-primary">
-                    Log In
-                </a>
+                        <li class="nav-item">
+                            <a class="nav-link cabinet-nav-link"
+                            href="{% url 'collection:game_create' %}">
+                                Add a Game
+                            </a>
+                        </li>
 
-                <a href="{% url 'signup' %}" class="btn btn-outline-primary">
-                    Sign Up
-                </a>
+                        <li class="nav-item">
+                            <a class="nav-link cabinet-nav-link"
+                            href="{% url 'password_change' %}">
+                                Change Password
+                            </a>
+                        </li>
 
-            {% endif %}
+                        <li class="nav-item">
+                            <form action="{% url 'logout' %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        class="nav-link cabinet-nav-link cabinet-logout">
+                                    Log Out
+                                </button>
+                            </form>
+                        </li>
 
-        </nav>
+                        <!-- Username: display only, not clickable -->
+                        <li class="nav-item ms-lg-3">
+                            <span class="navbar-text cabinet-account-name">
+                                {{ user.name }}
+                            </span>
+                        </li>
+
+                    {% else %}
+
+                        <li class="nav-item">
+                            <a href="{% url 'login' %}"
+                            class="nav-link cabinet-nav-link">
+                                Log In
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="{% url 'signup' %}"
+                            class="btn btn-primary btn-shape-button1 btn-scale-wide cabinet-signup">
+                                Sign Up
+                            </a>
+                        </li>
+
+                    {% endif %}
+
+                </ul>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+    <main class="site-main">
 
         {% if messages %}
             <div class="messages mb-4">
@@ -89,12 +152,10 @@
             </div>
         {% endif %}
 
-        <main>
-            {% block content %}
-            {% endblock content %}
-        </main>
+        {% block content %}
+        {% endblock content %}
 
-    </div>
+    </main>
 
     <!-- Bootstrap JavaScript Bundle -->
     <script

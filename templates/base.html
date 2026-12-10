@@ -10,17 +10,15 @@
     <title>{% block title %}Game Cabinet{% endblock title %}</title>
 
     <!-- bootstrap css -->
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-        integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
-        crossorigin="anonymous"
-    >
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
 
     <!-- game cabinet custom css -->
     <link rel="stylesheet" href="{% static 'css/theme.css' %}">
@@ -42,22 +40,15 @@
         <div class="container cabinet-navbar-container">
 
             <!-- Brand -->
-            <a class="navbar-brand cabinet-brand"
-            href="{% url 'collection:home' %}">
+            <a class="navbar-brand cabinet-brand" href="{% url 'collection:home' %}">
                 <span class="brand-mark">✧</span>
                 Game Cabinet
             </a>
 
             <!-- Mobile menu button -->
-            <button
-                class="navbar-toggler cabinet-toggler"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#mainNavbar"
-                aria-controls="mainNavbar"
-                aria-expanded="false"
-                aria-label="Toggle navigation"
-            >
+            <button class="navbar-toggler cabinet-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false"
+                aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
@@ -67,74 +58,67 @@
                 <ul class="navbar-nav ms-auto align-items-lg-center">
 
                     <li class="nav-item">
-                        <a class="nav-link cabinet-nav-link"
-                        href="{% url 'collection:home' %}">
+                        <a class="nav-link cabinet-nav-link" href="{% url 'collection:home' %}">
                             Home
                         </a>
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link cabinet-nav-link"
-                        href="{% url 'catalogue:catalogue_list' %}">
+                        <a class="nav-link cabinet-nav-link" href="{% url 'catalogue:catalogue_list' %}">
                             Catalogue
                         </a>
                     </li>
 
                     {% if user.is_authenticated %}
 
-                        <li class="nav-item">
-                            <a class="nav-link cabinet-nav-link"
-                            href="{% url 'collection:game_list' %}">
-                                My Collection
-                            </a>
-                        </li>
+                    <li class="nav-item">
+                        <a class="nav-link cabinet-nav-link" href="{% url 'collection:game_list' %}">
+                            My Collection
+                        </a>
+                    </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link cabinet-nav-link"
-                            href="{% url 'collection:game_create' %}">
-                                Add a Game
-                            </a>
-                        </li>
+                    <li class="nav-item">
+                        <a class="nav-link cabinet-nav-link" href="{% url 'collection:game_create' %}">
+                            Add a Game
+                        </a>
+                    </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link cabinet-nav-link"
-                            href="{% url 'password_change' %}">
-                                Change Password
-                            </a>
-                        </li>
+                    <li class="nav-item">
+                        <a class="nav-link cabinet-nav-link" href="{% url 'password_change' %}">
+                            Change Password
+                        </a>
+                    </li>
 
-                        <li class="nav-item">
-                            <form action="{% url 'logout' %}" method="post">
-                                {% csrf_token %}
-                                <button type="submit"
-                                        class="nav-link cabinet-nav-link cabinet-logout">
-                                    Log Out
-                                </button>
-                            </form>
-                        </li>
+                    <li class="nav-item">
+                        <form action="{% url 'logout' %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="nav-link cabinet-nav-link cabinet-logout">
+                                Log Out
+                            </button>
+                        </form>
+                    </li>
 
-                        <!-- Username: display only, not clickable -->
-                        <li class="nav-item ms-lg-3">
-                            <span class="navbar-text cabinet-account-name">
-                                {{ user.name }}
-                            </span>
-                        </li>
+                    <!-- Username: display only, not clickable -->
+                    <li class="nav-item">
+                        <a class="navbar-text cabinet-account-name" href="{% url 'edit_account' %}">
+                            {{ user.name }}
+                        </a>
+                    </li>
 
                     {% else %}
 
-                        <li class="nav-item">
-                            <a href="{% url 'login' %}"
-                            class="nav-link cabinet-nav-link">
-                                Log In
-                            </a>
-                        </li>
+                    <li class="nav-item">
+                        <a href="{% url 'login' %}" class="nav-link cabinet-nav-link">
+                            Log In
+                        </a>
+                    </li>
 
-                        <li class="nav-item">
-                            <a href="{% url 'signup' %}"
+                    <li class="nav-item">
+                        <a href="{% url 'signup' %}"
                             class="btn btn-primary btn-shape-button1 btn-scale-wide cabinet-signup">
-                                Sign Up
-                            </a>
-                        </li>
+                            Sign Up
+                        </a>
+                    </li>
 
                     {% endif %}
 
@@ -149,14 +133,15 @@
     <main class="site-main">
 
         {% if messages %}
-            <div class="messages mb-4">
-                {% for message in messages %}
-                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                {% endfor %}
+        <div class="messages mb-4">
+            {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show"
+                role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
+            {% endfor %}
+        </div>
         {% endif %}
 
         {% block content %}
@@ -165,11 +150,9 @@
     </main>
 
     <!-- Bootstrap JavaScript Bundle -->
-    <script
-        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
-        crossorigin="anonymous"
-    ></script>
+        crossorigin="anonymous"></script>
 
 </body>
 

@@ -785,3 +785,148 @@ class CollectionManagementTests(TestCase):
 
         self.assertContains(response, reverse("collection:collection_list"))
         self.assertContains(response, "My Collections")
+
+
+class FavoritesTests(TestCase):
+    def setUp(self):
+        self.user = User(identifier="testuser", name="Test User")
+        self.user.set_password("testpassword")
+        self.user.save()
+
+        self.other_user = User(identifier="otheruser", name="Other User")
+        self.other_user.set_password("otherpassword")
+        self.other_user.save()
+
+        self.collection = Collection.objects.create(user=self.user, name="Family House")
+        self.cabin = Collection.objects.create(user=self.user, name="Cabin")
+        self.other_collection = Collection.objects.create(
+            user=self.other_user, name="College Apartment"
+        )
+
+        self.catan = Game.objects.create(
+            name="Catan", bgg_id=13, image_url="https://example.com/catan.jpg"
+        )
+        self.azul = Game.objects.create(name="Azul", bgg_id=230802)
+
+        self.client.force_login(self.user)
+
+    def add(self, collection, game, favorite=False):
+        return CollectionItem.objects.create(
+            collection=collection, item=game, family_favorite=favorite
+        )
+
+    def test_favorites_page_shows_favorites_from_all_collections(self):
+        self.add(self.collection, self.catan, favorite=True)
+        self.add(self.cabin, self.azul, favorite=True)
+
+        response = self.client.get(reverse("collection:favorites_list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Catan")
+        self.assertContains(response, "Azul")
+        self.assertContains(response, "2 favorites from all of your collections.")
+
+    def test_favorites_page_hides_non_favorites_and_other_users(self):
+        self.add(self.collection, self.catan, favorite=True)
+        self.add(self.collection, self.azul)
+        ticket = Game.objects.create(name="Ticket to Ride", bgg_id=9209)
+        self.add(self.other_collection, ticket, favorite=True)
+
+        response = self.client.get(reverse("collection:favorites_list"))
+
+        self.assertContains(response, "Catan")
+        self.assertNotContains(response, "Azul")
+        self.assertNotContains(response, "Ticket to Ride")
+
+    def test_empty_favorites_redirects_with_message(self):
+        response = self.client.get(reverse("collection:favorites_list"))
+
+        self.assertRedirects(response, reverse("collection:collection_list"))
+        message_list = list(get_messages(response.wsgi_request))
+        self.assertIn("You don't have any favorites yet", str(message_list[0]))
+
+    def test_favorites_card_appears_on_collections_page(self):
+        self.add(self.collection, self.catan, favorite=True)
+
+        response = self.client.get(reverse("collection:collection_list"))
+
+        self.assertContains(response, "★ Favorites")
+        self.assertContains(response, "1 favorite")
+        self.assertContains(response, reverse("collection:favorites_list"))
+        self.assertContains(response, 'src="https://example.com/catan.jpg"')
+
+    def test_favorites_card_disappears_without_favorites(self):
+        self.add(self.collection, self.catan)
+
+        response = self.client.get(reverse("collection:collection_list"))
+
+        self.assertNotContains(response, "★ Favorites")
+        self.assertNotContains(response, reverse("collection:favorites_list"))
+
+    def test_toggle_favorite_on_and_off(self):
+        collection_item = self.add(self.collection, self.catan)
+        url = reverse("collection:toggle_favorite", kwargs={"collection_item_id": collection_item.pk})
+
+        response = self.client.post(url)
+        collection_item.refresh_from_db()
+        self.assertTrue(collection_item.family_favorite)
+        self.assertRedirects(
+            response,
+            reverse("collection:game_detail", kwargs={"collection_item_id": collection_item.pk}),
+        )
+
+        self.client.post(url)
+        collection_item.refresh_from_db()
+        self.assertFalse(collection_item.family_favorite)
+
+    def test_toggle_favorite_requires_post(self):
+        collection_item = self.add(self.collection, self.catan)
+
+        self.client.get(
+            reverse("collection:toggle_favorite", kwargs={"collection_item_id": collection_item.pk})
+        )
+
+        collection_item.refresh_from_db()
+        self.assertFalse(collection_item.family_favorite)
+
+    def test_cannot_favorite_another_users_game(self):
+        other_item = self.add(self.other_collection, self.catan)
+
+        response = self.client.post(
+            reverse("collection:toggle_favorite", kwargs={"collection_item_id": other_item.pk})
+        )
+
+        self.assertEqual(response.status_code, 404)
+        other_item.refresh_from_db()
+        self.assertFalse(other_item.family_favorite)
+
+    def test_detail_page_shows_favorite_button(self):
+        collection_item = self.add(self.collection, self.catan)
+        url = reverse("collection:game_detail", kwargs={"collection_item_id": collection_item.pk})
+
+        self.assertContains(self.client.get(url), "★ Add to Favorites")
+
+        collection_item.family_favorite = True
+        collection_item.save()
+
+        self.assertContains(self.client.get(url), "Remove from Favorites")
+
+    def test_favorite_star_shows_on_cards(self):
+        self.add(self.collection, self.catan, favorite=True)
+
+        response = self.client.get(reverse("collection:game_list"))
+
+        self.assertContains(response, "★ Catan")
+
+    def test_favorites_pages_require_login(self):
+        collection_item = self.add(self.collection, self.catan)
+        self.client.logout()
+
+        for url in [
+            reverse("collection:favorites_list"),
+            reverse("collection:toggle_favorite", kwargs={"collection_item_id": collection_item.pk}),
+        ]:
+            with self.subTest(url=url):
+                response = self.client.post(url)
+                self.assertEqual(response.status_code, 302)
+                self.assertIn(reverse("login"), response.url)

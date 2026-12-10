@@ -27,6 +27,12 @@ urlpatterns = [
         views.add_from_catalogue,
         name="add_from_catalogue",
     ),
+    path("favorites/", views.favorites_list, name="favorites_list"),
+    path(
+        "collection-items/<int:collection_item_id>/favorite/",
+        views.toggle_favorite,
+        name="toggle_favorite",
+    ),
     path("collections/", views.collection_list, name="collection_list"),
     path("collections/new/", views.collection_create, name="collection_create"),
     path(

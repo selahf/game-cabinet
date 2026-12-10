@@ -224,6 +224,55 @@ def add_from_catalogue(request, game_id):
     return redirect("catalogue:catalogue_detail", game_id=game.pk)
 
 
+def get_favorites(user):
+    return (
+        CollectionItem.objects.filter(
+            collection__user=user,
+            family_favorite=True,
+            item__game__isnull=False,
+        )
+        .select_related("collection", "item", "item__game")
+        .order_by("-date_added", "-pk")
+    )
+
+
+@login_required
+def favorites_list(request):
+    favorites = get_favorites(request.user)
+
+    if not favorites.exists():
+        messages.info(
+            request,
+            "You don't have any favorites yet. Mark a game as a Family Favorite to start your list.",
+        )
+        return redirect("collection:collection_list")
+
+    return render(request, "collection/favorites.html", {"favorites": favorites})
+
+
+@login_required
+def toggle_favorite(request, collection_item_id):
+    collection_item = get_object_or_404(
+        CollectionItem,
+        pk=collection_item_id,
+        collection__user=request.user,
+        item__game__isnull=False,
+    )
+
+    if request.method != "POST":
+        return redirect("collection:game_detail", collection_item_id=collection_item.pk)
+
+    collection_item.family_favorite = not collection_item.family_favorite
+    collection_item.save(update_fields=["family_favorite"])
+
+    if collection_item.family_favorite:
+        messages.success(request, f"{collection_item.item.name} was added to your favorites!")
+    else:
+        messages.success(request, f"{collection_item.item.name} was removed from your favorites.")
+
+    return redirect("collection:game_detail", collection_item_id=collection_item.pk)
+
+
 @login_required
 def collection_list(request):
     collections = (
@@ -231,6 +280,10 @@ def collection_list(request):
         .annotate(game_count=Count("items"))
         .order_by("pk")
     )
+
+    favorites = get_favorites(request.user)
+    favorite_count = favorites.count()
+    favorite_cover = favorites.exclude(item__image_url="").first()
 
     for collection in collections:
         cover = (
@@ -245,7 +298,11 @@ def collection_list(request):
     return render(
         request,
         "collection/collection_list.html",
-        {"collections": collections},
+        {
+            "collections": collections,
+            "favorite_count": favorite_count,
+            "favorite_cover_url": favorite_cover.item.image_url if favorite_cover else "",
+        },
     )
 
 

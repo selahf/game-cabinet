@@ -41,6 +41,46 @@
 
         <div class="game-preview-grid">
 
+            {% if favorite_count %}
+                <article class="game-preview-card">
+
+                    <a href="{% url 'collection:favorites_list' %}"
+                       class="game-card-link">
+
+                        <div class="game-card-image">
+
+                            {% if favorite_cover_url %}
+                                <img
+                                    src="{{ favorite_cover_url }}"
+                                    alt="Favorites"
+                                    loading="lazy"
+                                >
+                            {% else %}
+                                <div class="game-image-placeholder">
+                                    <span>★</span>
+                                    <p>FAVORITES</p>
+                                </div>
+                            {% endif %}
+
+                        </div>
+
+                        <div class="game-card-content">
+
+                            <h3>
+                                ★ Favorites
+                            </h3>
+
+                            <p class="game-card-meta">
+                                {{ favorite_count }} favorite{{ favorite_count|pluralize }}
+                            </p>
+
+                        </div>
+
+                    </a>
+
+                </article>
+            {% endif %}
+
             {% for collection in collections %}
 
                 <article class="game-preview-card">

@@ -1,0 +1,153 @@
+
+/* ========================================
+   GAME CABINET NAVIGATION
+   ======================================== */
+
+.cabinet-navbar {
+    background: var(--mahogany);
+    padding: 0.9rem 0;
+    box-shadow: 0 4px 18px rgba(35, 25, 22, 0.12);
+    position: relative;
+    z-index: 1000;
+}
+
+.cabinet-navbar-container {
+    max-width: var(--content-max-width);
+}
+
+
+/* ========================================
+   BRAND
+   ======================================== */
+
+.cabinet-brand {
+    color: var(--antique-ivory) !important;
+    font-family: var(--font-heading);
+    font-size: 1.65rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: color var(--transition-fast);
+}
+
+.cabinet-brand:hover {
+    color: var(--antique-brass) !important;
+}
+
+.brand-mark {
+    color: var(--antique-brass);
+    font-size: 1.5rem;
+}
+
+
+/* ========================================
+   NAVIGATION LINKS
+   ======================================== */
+
+.cabinet-nav-link {
+    color: var(--antique-ivory) !important;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 500;
+    padding: 0.65rem 0.9rem !important;
+    background: transparent;
+    border: none;
+    transition:
+        color var(--transition-fast),
+        background var(--transition-fast);
+}
+
+.cabinet-nav-link:hover,
+.cabinet-nav-link:focus-visible {
+    color: var(--antique-brass) !important;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: var(--radius-small);
+    transform: none !important;
+}
+
+
+/* ========================================
+   USERNAME
+   ======================================== */
+
+.cabinet-account-name {
+    color: var(--antique-brass) !important;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 0.65rem 0.9rem;
+}
+
+
+/* ========================================
+   LOG OUT
+   ======================================== */
+
+.cabinet-logout {
+    cursor: pointer;
+    width: 100%;
+    text-align: left;
+}
+
+
+/* ========================================
+   SIGNUP BUTTON
+   ======================================== */
+
+.cabinet-signup {
+    margin-left: 0.5rem;
+    padding: 0.55rem 1.5rem !important;
+    font-size: 0.9rem;
+}
+
+
+/* ========================================
+   MOBILE NAVIGATION
+   ======================================== */
+
+.cabinet-toggler {
+    border: 1px solid rgba(242, 234, 217, 0.4);
+    padding: 0.4rem 0.65rem;
+}
+
+.cabinet-toggler:focus {
+    box-shadow: 0 0 0 0.2rem rgba(181, 148, 91, 0.3);
+}
+
+/* navbar-dark provides the correct light toggler icon.
+   No additional color filter is necessary. */
+
+@media (max-width: 991.98px) {
+
+    .cabinet-navbar .navbar-collapse {
+        padding-top: 1rem;
+    }
+
+    .cabinet-navbar .navbar-nav {
+        align-items: stretch !important;
+    }
+
+    .cabinet-nav-link,
+    .cabinet-account-name {
+        display: block;
+        padding: 0.7rem 0 !important;
+    }
+
+    .cabinet-signup {
+        margin: 0.5rem 0;
+        display: inline-block;
+    }
+
+    .cabinet-account-name {
+        border-top: 1px solid rgba(242, 234, 217, 0.2);
+        margin-top: 0.5rem;
+        padding-top: 1rem !important;
+    }
+
+    .cabinet-nav-link:hover,
+    .cabinet-nav-link:focus-visible {
+        background: var(--mahogany) !important;
+    }
+
+}

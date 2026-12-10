@@ -1,27 +1,295 @@
 
 {% extends "base.html" %}
 
+{% load static %}
+
+{% block title %}Home | Game Cabinet{% endblock title %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/home.css' %}">
+{% endblock extra_css %}
+
 {% block content %}
 
 <div class="home-container">
-    <h1>Welcome to Game Cabinet!</h1>
 
-    <p>
-        Your personal collection of games, puzzles,
-        and everything in between.
-    </p>
+    <!-- WELCOME HERO -->
+    <section class="home-hero">
 
-    {% if user.is_authenticated %} <!-- checks whether someone is logged in -->
-        <a href="{% url 'collection:game_list' %}"
-           class="btn btn-primary btn-shape-plaque btn-scale-wide">
-            Manage Collection
-        </a>
+        <div class="hero-content">
+
+            <p class="hero-eyebrow">
+                YOUR PERSONAL GAME LIBRARY
+            </p>
+
+            <h1>
+                Every game<br>
+                has a story.
+            </h1>
+
+            <p class="hero-description">
+                A place for the games you love, the memories
+                you make, and the next adventure waiting
+                around the table.
+            </p>
+
+            {% if user.is_authenticated %}
+
+                <div class="hero-actions">
+
+                    <a href="{% url 'collection:game_list' %}"
+                       class="btn btn-primary btn-shape-button1 btn-scale-wide">
+                        Explore My Collection
+                    </a>
+
+                    <a href="{% url 'collection:game_create' %}"
+                       class="btn btn-secondary">
+                        Add a Game
+                    </a>
+
+                </div>
+
+            {% else %}
+
+                <div class="hero-actions">
+
+                    <a href="{% url 'signup' %}"
+                       class="btn btn-primary btn-shape-button1 btn-scale-wide">
+                        Create Your Cabinet
+                    </a>
+
+                    <a href="{% url 'login' %}"
+                       class="btn btn-secondary">
+                        Log In
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- DECORATIVE CABINET PANEL -->
+        <div class="hero-decoration">
+
+            <div class="glass-panel">
+
+                <span class="glass-ornament">✧</span>
+
+                <p class="glass-label">
+                    A PLACE TO KEEP
+                </p>
+
+                <h2>
+                    Your games.<br>
+                    Your memories.
+                </h2>
+
+                <div class="glass-divider"></div>
+
+                <p class="glass-caption">
+                    Collected, treasured, and always ready
+                    for another game night.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    {% if user.is_authenticated %}
+
+        <!-- COLLECTION PREVIEW -->
+        <section class="collection-preview">
+
+            <div class="section-heading">
+
+                <div>
+                    <p class="section-eyebrow">
+                        YOUR PERSONAL LIBRARY
+                    </p>
+
+                    <h2>Inside your cabinet</h2>
+
+                    {% if primary_collection %}
+                        <p class="section-description">
+                            A little look inside
+                            <strong>{{ primary_collection.name }}</strong>.
+                        </p>
+                    {% else %}
+                        <p class="section-description">
+                            Your collection is waiting to be started.
+                        </p>
+                    {% endif %}
+                </div>
+
+                {% if primary_collection %}
+                    <a href="{% url 'collection:game_list' %}"
+                       class="section-link">
+                        View My Collection →
+                    </a>
+                {% endif %}
+
+            </div>
+
+
+            {% if preview_items %}
+
+                <div class="game-preview-grid">
+
+                    {% for collection_item in preview_items %}
+
+                        <article class="game-preview-card">
+
+                            <a href="{% url 'collection:game_detail' collection_item.pk %}"
+                               class="game-card-link">
+
+                                <div class="game-card-image">
+
+                                    {% if collection_item.item.image %}
+                                        <img
+                                            src="{{ collection_item.item.image.url }}"
+                                            alt="{{ collection_item.item.name }}"
+                                            loading="lazy"
+                                        >
+
+                                    {% elif collection_item.item.image_url %}
+                                        <img
+                                            src="{{ collection_item.item.image_url }}"
+                                            alt="{{ collection_item.item.name }}"
+                                            loading="lazy"
+                                        >
+
+                                    {% else %}
+                                        <div class="game-image-placeholder">
+                                            <span>✧</span>
+                                            <p>GAME CABINET</p>
+                                        </div>
+                                    {% endif %}
+
+                                </div>
+
+                                <div class="game-card-content">
+
+                                    <h3>
+                                        {{ collection_item.item.name }}
+                                    </h3>
+
+                                    <p class="game-card-meta">
+
+                                        {% for genre in collection_item.item.game.genres.all %}
+
+                                            {{ genre.name }}{% if not forloop.last %}, {% endif %}
+
+                                        {% empty %}
+
+                                            Board Game
+
+                                        {% endfor %}
+
+                                    </p>
+
+                                </div>
+
+                            </a>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="collection-empty-state">
+
+                    <div class="empty-state-icon">✧</div>
+
+                    {% if primary_collection %}
+
+                        <h3>Your cabinet is looking a little empty.</h3>
+
+                        <p>
+                            Every great collection starts somewhere.
+                            Add your first game and make this space yours.
+                        </p>
+
+                    {% else %}
+
+                        <h3>Your first collection is waiting.</h3>
+
+                        <p>
+                            Create your first collection and start
+                            keeping track of the games you love.
+                        </p>
+
+                    {% endif %}
+
+                    <a href="{% url 'collection:game_create' %}"
+                       class="btn btn-primary btn-shape-button1 btn-scale-wide">
+                        Add Your First Game
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- COLLECTION SUMMARY -->
+        {% if primary_collection %}
+
+            <section class="collection-summary">
+
+                <div class="summary-text">
+                    <p class="section-eyebrow">A LITTLE SOMETHING TO CELEBRATE</p>
+                    <h2>Your collection, growing.</h2>
+                    <p>
+                        Every addition makes your cabinet a little
+                        more yours.
+                    </p>
+                </div>
+
+                <div class="summary-stat">
+
+                    <span class="stat-number">{{ game_count }}</span>
+
+                    <span class="stat-label">
+                        {% if game_count == 1 %}
+                            GAME COLLECTED
+                        {% else %}
+                            GAMES COLLECTED
+                        {% endif %}
+                    </span>
+
+                </div>
+
+            </section>
+
+        {% endif %}
+
     {% else %}
-        <a href="{% url 'login' %}"
-           class="btn btn-primary">
-            Log In
-        </a>
+
+        <!-- LOGGED-OUT INTRODUCTION -->
+        <section class="visitor-section">
+
+            <p class="section-eyebrow">WELCOME TO GAME CABINET</p>
+
+            <h2>A little organization.<br>A lot more game night.</h2>
+
+            <p>
+                Keep your board games and puzzles organized in one
+                place. Track your collection, remember your favorites,
+                and always know what is waiting on your shelf.
+            </p>
+
+        </section>
+
     {% endif %}
+
 </div>
 
 {% endblock content %}

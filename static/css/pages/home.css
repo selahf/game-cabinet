@@ -1,0 +1,506 @@
+
+/* ========================================
+   HOME PAGE
+   ======================================== */
+
+.home-container {
+    max-width: var(--content-max-width);
+    margin: 0 auto;
+    padding: var(--space-5) 0 var(--space-7);
+}
+
+/* ========================================
+   WELCOME HERO
+   ======================================== */
+
+.home-hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    align-items: center;
+    gap: var(--space-6);
+
+    min-height: 390px;
+    padding: var(--space-7);
+
+    background:
+        radial-gradient(
+            circle at 85% 20%,
+            rgba(181, 148, 91, 0.16),
+            transparent 40%
+        ),
+        linear-gradient(
+            135deg,
+            var(--mahogany),
+            var(--espresso)
+        );
+
+    border-radius: var(--radius-large);
+    overflow: hidden;
+
+    box-shadow: var(--shadow-soft);
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.hero-eyebrow,
+.section-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+}
+
+.hero-eyebrow {
+    color: var(--antique-brass);
+    margin-bottom: var(--space-3);
+}
+
+.hero-content h1 {
+    color: var(--antique-ivory);
+    font-size: clamp(3rem, 5vw, 4.5rem);
+    line-height: 1.05;
+    margin-bottom: var(--space-4);
+}
+
+.hero-description {
+    max-width: 520px;
+    color: rgba(242, 234, 217, 0.82);
+    font-size: 1.05rem;
+    line-height: 1.8;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+}
+
+/* Secondary button inside the dark hero */
+.hero-actions .btn-secondary {
+    color: var(--antique-ivory);
+    border-color: var(--antique-brass);
+}
+
+.hero-actions .btn-secondary:hover {
+    color: var(--espresso);
+}
+
+
+/* ========================================
+   DECORATIVE GLASS PANEL
+   ======================================== */
+
+.hero-decoration {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 280px;
+}
+
+.glass-panel {
+    position: relative;
+    width: 100%;
+    max-width: 310px;
+    min-height: 260px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    padding: var(--space-5);
+
+    background: rgba(216, 223, 220, 0.13);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: var(--radius-card);
+
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+
+    box-shadow:
+        inset 0 0 25px rgba(255, 255, 255, 0.07),
+        0 12px 30px rgba(0, 0, 0, 0.15);
+
+    text-align: center;
+}
+
+.glass-ornament {
+    color: var(--antique-brass);
+    font-size: 2.5rem;
+    margin-bottom: var(--space-2);
+}
+
+.glass-label {
+    color: var(--antique-brass);
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    font-weight: 600;
+    margin-bottom: var(--space-3);
+}
+
+.glass-panel h2 {
+    color: var(--antique-ivory);
+    font-family: var(--font-heading);
+    font-size: 1.9rem;
+    line-height: 1.3;
+}
+
+.glass-divider {
+    width: 55px;
+    height: 1px;
+    background: var(--antique-brass);
+    margin: var(--space-4) auto;
+}
+
+.glass-caption {
+    color: rgba(242, 234, 217, 0.75);
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+
+/* ========================================
+   COLLECTION PREVIEW
+   ======================================== */
+
+.collection-preview {
+    margin-top: var(--space-7);
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+}
+
+.section-eyebrow {
+    color: var(--mahogany);
+    margin-bottom: var(--space-2);
+}
+
+.section-heading h2,
+.visitor-section h2,
+.summary-text h2 {
+    color: var(--espresso);
+    font-size: var(--font-size-h2);
+    margin-bottom: var(--space-2);
+}
+
+.section-description {
+    color: rgba(35, 25, 22, 0.7);
+    font-size: 0.95rem;
+}
+
+.section-link {
+    color: var(--mahogany) !important;
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    margin-bottom: 0.25rem;
+}
+
+
+/* ========================================
+   GAME PREVIEW CARDS
+   ======================================== */
+
+.game-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+}
+
+.game-preview-card {
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.48);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: var(--radius-card);
+
+    box-shadow: var(--shadow-soft);
+
+    transition:
+        transform var(--transition-standard),
+        box-shadow var(--transition-standard);
+}
+
+.game-preview-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-hover);
+}
+
+.game-card-link {
+    display: block !important;
+    color: inherit !important;
+    text-decoration: none !important;
+    transform: none !important;
+}
+
+.game-card-image {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #DED1BC;
+}
+
+.game-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform var(--transition-standard);
+}
+
+.game-preview-card:hover .game-card-image img {
+    transform: scale(1.04);
+}
+
+.game-image-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--mahogany);
+    background:
+        linear-gradient(
+            145deg,
+            #E5D9C5,
+            #CBB99D
+        );
+}
+
+.game-image-placeholder span {
+    font-size: 2.5rem;
+}
+
+.game-image-placeholder p {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    font-weight: 600;
+}
+
+.game-card-content {
+    padding: var(--space-3);
+}
+
+.game-card-content h3 {
+    color: var(--espresso);
+    font-size: 1.05rem;
+    margin-bottom: var(--space-2);
+}
+
+.game-card-meta {
+    color: rgba(35, 25, 22, 0.65);
+    font-size: 0.8rem;
+}
+
+
+/* ========================================
+   EMPTY COLLECTION STATE
+   ======================================== */
+
+.collection-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+
+    padding: var(--space-7) var(--space-4);
+
+    background: rgba(255, 255, 255, 0.35);
+    border: 1px dashed rgba(74, 30, 27, 0.3);
+    border-radius: var(--radius-card);
+}
+
+.empty-state-icon {
+    color: var(--antique-brass);
+    font-size: 3rem;
+    margin-bottom: var(--space-3);
+}
+
+.collection-empty-state h3 {
+    color: var(--mahogany);
+    margin-bottom: var(--space-2);
+}
+
+.collection-empty-state p {
+    max-width: 450px;
+    color: rgba(35, 25, 22, 0.7);
+    margin-bottom: var(--space-4);
+}
+
+
+/* ========================================
+   COLLECTION SUMMARY
+   ======================================== */
+
+.collection-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+
+    margin-top: var(--space-5);
+    padding: var(--space-5);
+
+    background: var(--cabinet-glass-tint);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    border-radius: var(--radius-card);
+
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+}
+
+.summary-text h2 {
+    font-size: 1.6rem;
+}
+
+.summary-text p:last-child {
+    color: rgba(35, 25, 22, 0.7);
+    font-size: 0.9rem;
+}
+
+.summary-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 125px;
+    padding: var(--space-3);
+
+    border-left: 1px solid rgba(74, 30, 27, 0.2);
+}
+
+.stat-number {
+    color: var(--mahogany);
+    font-family: var(--font-heading);
+    font-size: 2.5rem;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.stat-label {
+    color: var(--mahogany);
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    margin-top: var(--space-2);
+    text-align: center;
+}
+
+
+/* ========================================
+   LOGGED-OUT INTRODUCTION
+   ======================================== */
+
+.visitor-section {
+    max-width: 700px;
+    margin: var(--space-7) auto 0;
+    text-align: center;
+    padding: var(--space-5);
+}
+
+.visitor-section h2 {
+    font-size: 2.5rem;
+    line-height: 1.2;
+}
+
+.visitor-section > p:last-child {
+    max-width: 550px;
+    margin: var(--space-3) auto 0;
+    color: rgba(35, 25, 22, 0.75);
+    line-height: 1.8;
+}
+
+
+/* ========================================
+   RESPONSIVE DESIGN
+   ======================================== */
+
+@media (max-width: 991px) {
+
+    .home-hero {
+        grid-template-columns: 1fr 0.8fr;
+        padding: var(--space-5);
+    }
+
+    .game-preview-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 767px) {
+
+    .home-container {
+        padding-top: var(--space-3);
+    }
+
+    .home-hero {
+        grid-template-columns: 1fr;
+        padding: var(--space-5);
+        gap: var(--space-4);
+    }
+
+    .hero-content h1 {
+        font-size: 3rem;
+    }
+
+    .hero-decoration {
+        min-height: auto;
+    }
+
+    .glass-panel {
+        max-width: none;
+        min-height: 210px;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .game-preview-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-3);
+    }
+
+    .collection-summary {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .summary-stat {
+        width: 100%;
+        border-left: none;
+        border-top: 1px solid rgba(74, 30, 27, 0.2);
+        padding-top: var(--space-4);
+    }
+
+}
+
+@media (max-width: 420px) {
+
+    .game-preview-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .hero-actions .btn {
+        text-align: center;
+    }
+
+}

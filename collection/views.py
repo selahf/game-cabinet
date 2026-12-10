@@ -6,9 +6,38 @@ from catalogue.forms import GameForm
 from .models import CollectionItem
 from .forms import CollectionItemForm
 
-
 def home(request):
-    return render(request, "home.html")
+    primary_collection = None
+    preview_items = []
+    game_count = 0
+
+    if request.user.is_authenticated:
+        # Use the user's first-created collection as the featured collection.
+        primary_collection = (
+            request.user.collections
+            .order_by("pk")
+            .first()
+        )
+
+        if primary_collection:
+            collection_games = (
+                primary_collection.items
+                .filter(item__game__isnull=False)
+                .select_related("item", "item__game")
+                .prefetch_related("item__game__genres")
+                .order_by("-date_added", "-pk")
+            )
+
+            game_count = collection_games.count()
+            preview_items = list(collection_games[:4])
+
+    context = {
+        "primary_collection": primary_collection,
+        "preview_items": preview_items,
+        "game_count": game_count,
+    }
+
+    return render(request, "home.html", context)
 
 
 @login_required

@@ -3,8 +3,9 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from collection.models import Collection
+from .models import MyUser
 
-User = get_user_model()
+User = MyUser
 
 
 def clean_unique_email(email, instance=None):
@@ -32,7 +33,7 @@ class CustomUserCreationForm(UserCreationForm):
 
     class Meta:
         model = User
-        fields = ("identifier", "name", "email")
+        fields = ["identifier", "name", "email"]
 
     def clean_email(self):
         return clean_unique_email(self.cleaned_data["email"])

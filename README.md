@@ -148,6 +148,11 @@ Set up your local database (run this again whenever you pull changes that includ
 python manage.py migrate
 ```
 
+Load the board game catalogue from `data/games.csv` (about 22,000 games, only needs to be run once):
+```
+python manage.py import_games
+```
+
 Create an admin account for `/admin/` (optional):
 ```
 python manage.py createsuperuser

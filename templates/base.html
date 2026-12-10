@@ -73,6 +73,13 @@
                         </a>
                     </li>
 
+                    <li class="nav-item">
+                        <a class="nav-link cabinet-nav-link"
+                        href="{% url 'catalogue:catalogue_list' %}">
+                            Catalogue
+                        </a>
+                    </li>
+
                     {% if user.is_authenticated %}
 
                         <li class="nav-item">

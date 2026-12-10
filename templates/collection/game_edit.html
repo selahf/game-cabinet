@@ -14,8 +14,12 @@
     <form method="POST" enctype="multipart/form-data">
         {% csrf_token %}
 
+        {% if game_form %}
         <h2>Game Information</h2>
         {{ game_form.as_p }}
+        {% else %}
+        <p>This game is from the catalogue, so its game information can't be changed. You can still update your collection details.</p>
+        {% endif %}
 
         <h2>Collection Details</h2>
         {{ collection_form.as_p }}

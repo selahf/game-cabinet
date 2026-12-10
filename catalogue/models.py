@@ -78,6 +78,16 @@ class Game(CatalogueItem):
         ]
     )
 
+    bgg_id = models.PositiveIntegerField(
+        unique = True,
+        null = True,
+        blank = True
+    )
+    bgg_rank = models.PositiveIntegerField(
+        null = True,
+        blank = True
+    )
+
     def __str__(self):
         return self.name
 

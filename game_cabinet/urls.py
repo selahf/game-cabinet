@@ -29,6 +29,7 @@ urlpatterns = [
         TemplateView.as_view(template_name="design/button_shapes.html"),
         name="design_buttons",
     ),
+    path("catalogue/", include("catalogue.urls")),
     path("", include("collection.urls")),
 ]
 

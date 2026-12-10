@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block title %}Favorites | Game Cabinet{% endblock title %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/home.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+
+<div class="collection-container">
+
+    <section class="collection-preview">
+
+        <div class="section-heading">
+
+            <div>
+                <p class="section-eyebrow">
+                    YOUR PERSONAL LIBRARY
+                </p>
+
+                <h2>★ Favorites</h2>
+
+                <p class="section-description">
+                    {{ favorites|length }} favorite{{ favorites|length|pluralize }} from all of your collections.
+                </p>
+            </div>
+
+            <div class="d-flex flex-wrap gap-3">
+                <a href="{% url 'collection:collection_list' %}" class="section-link">
+                    ← All Collections
+                </a>
+            </div>
+
+        </div>
+
+        <div class="game-preview-grid">
+            {% for collection_item in favorites %}
+                {% include "collection/game_card.html" with show_collection=True %}
+            {% endfor %}
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock content %}

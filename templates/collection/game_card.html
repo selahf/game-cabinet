@@ -1,0 +1,56 @@
+<article class="game-preview-card">
+
+    <a href="{% url 'collection:game_detail' collection_item.pk %}"
+       class="game-card-link">
+
+        <div class="game-card-image">
+
+            {% if collection_item.item.image %}
+                <img
+                    src="{{ collection_item.item.image.url }}"
+                    alt="{{ collection_item.item.name }}"
+                    loading="lazy"
+                >
+
+            {% elif collection_item.item.image_url %}
+                <img
+                    src="{{ collection_item.item.image_url }}"
+                    alt="{{ collection_item.item.name }}"
+                    loading="lazy"
+                >
+
+            {% else %}
+                <div class="game-image-placeholder">
+                    <span>✧</span>
+                    <p>GAME CABINET</p>
+                </div>
+            {% endif %}
+
+        </div>
+
+        <div class="game-card-content">
+
+            <h3>
+                {% if collection_item.family_favorite %}★ {% endif %}{{ collection_item.item.name }}
+            </h3>
+
+            {% if show_collection %}
+                <p class="game-card-meta">
+                    {{ collection_item.collection.name }}
+                </p>
+            {% endif %}
+
+        </div>
+
+    </a>
+
+    <div class="game-actions game-card-content pt-0 d-flex gap-3 small-text">
+        <a href="{% url 'collection:game_edit' collection_item.pk %}">
+            Edit
+        </a>
+        <a href="{% url 'collection:game_confirm_delete' collection_item.pk %}">
+            Delete
+        </a>
+    </div>
+
+</article>

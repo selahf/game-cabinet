@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block title %}My Collections | Game Cabinet{% endblock title %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/home.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+
+<div class="collection-container">
+
+    <section class="collection-preview">
+
+        <div class="section-heading">
+
+            <div>
+                <p class="section-eyebrow">
+                    YOUR PERSONAL LIBRARY
+                </p>
+
+                <h2>My Collections</h2>
+
+                <p class="section-description">
+                    Keep your games organized by home, shelf, or however you like.
+                </p>
+            </div>
+
+            <div class="d-flex flex-wrap gap-3">
+                <a href="{% url 'collection:game_list' %}" class="section-link">
+                    All My Games
+                </a>
+                <a href="{% url 'collection:collection_create' %}" class="section-link">
+                    + New Collection
+                </a>
+            </div>
+
+        </div>
+
+        <div class="game-preview-grid">
+
+            {% if favorite_count %}
+                <article class="game-preview-card">
+
+                    <a href="{% url 'collection:favorites_list' %}"
+                       class="game-card-link">
+
+                        <div class="game-card-image">
+
+                            {% if favorite_cover_url %}
+                                <img
+                                    src="{{ favorite_cover_url }}"
+                                    alt="Favorites"
+                                    loading="lazy"
+                                >
+                            {% else %}
+                                <div class="game-image-placeholder">
+                                    <span>★</span>
+                                    <p>FAVORITES</p>
+                                </div>
+                            {% endif %}
+
+                        </div>
+
+                        <div class="game-card-content">
+
+                            <h3>
+                                ★ Favorites
+                            </h3>
+
+                            <p class="game-card-meta">
+                                {{ favorite_count }} favorite{{ favorite_count|pluralize }}
+                            </p>
+
+                        </div>
+
+                    </a>
+
+                </article>
+            {% endif %}
+
+            {% for collection in collections %}
+
+                <article class="game-preview-card">
+
+                    <a href="{% url 'collection:collection_detail' collection.pk %}"
+                       class="game-card-link">
+
+                        <div class="game-card-image">
+
+                            {% if collection.cover_url %}
+                                <img
+                                    src="{{ collection.cover_url }}"
+                                    alt="{{ collection.name }}"
+                                    loading="lazy"
+                                >
+                            {% else %}
+                                <div class="game-image-placeholder">
+                                    <span>✧</span>
+                                    <p>GAME CABINET</p>
+                                </div>
+                            {% endif %}
+
+                        </div>
+
+                        <div class="game-card-content">
+
+                            <h3>
+                                {{ collection.name }}
+                            </h3>
+
+                            <p class="game-card-meta">
+                                {{ collection.game_count }} game{{ collection.game_count|pluralize }}
+                            </p>
+
+                        </div>
+
+                    </a>
+
+                    <div class="game-actions game-card-content pt-0 d-flex gap-3 small-text">
+                        <a href="{% url 'collection:collection_edit' collection.pk %}">
+                            Rename
+                        </a>
+                        <a href="{% url 'collection:collection_delete' collection.pk %}">
+                            Delete
+                        </a>
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock content %}

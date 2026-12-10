@@ -10,6 +10,12 @@
 
     <p>View the game information and collection details below.</p>
 
+    {% if collection_item.item.image %}
+    <img src="{{ collection_item.item.image.url }}" alt="{{ collection_item.item.name }}" width="400" class="img-fluid rounded my-4">
+    {% elif collection_item.item.image_url %}
+    <img src="{{ collection_item.item.image_url }}" alt="{{ collection_item.item.name }}" width="400" class="img-fluid rounded my-4">
+    {% endif %}
+
     <div class="game-entry">
 
         <p>
@@ -32,7 +38,7 @@
             {% for genre in collection_item.item.game.genres.all %}
             {{ genre.name }}{% if not forloop.last %}, {% endif %}
             {% empty %}
-            Not specified
+            Unknown
             {% endfor %}
         </p>
 
@@ -41,7 +47,7 @@
             {% if collection_item.item.game.min_players and collection_item.item.game.max_players %}
             {{ collection_item.item.game.min_players }}–{{ collection_item.item.game.max_players }}
             {% else %}
-            Not specified
+            Unknown
             {% endif %}
         </p>
 
@@ -50,7 +56,7 @@
             {% if collection_item.item.game.play_time_minutes %}
             {{ collection_item.item.game.play_time_minutes }} minutes
             {% else %}
-            Not specified
+            Unknown
             {% endif %}
         </p>
 
@@ -59,7 +65,7 @@
             {% if collection_item.item.game.min_age %}
             {{ collection_item.item.game.min_age }}+
             {% else %}
-            Not specified
+            Unknown
             {% endif %}
         </p>
 
@@ -68,9 +74,16 @@
             {% if collection_item.item.game.complexity %}
             {{ collection_item.item.game.complexity }}/5
             {% else %}
-            Not specified
+            Unknown
             {% endif %}
         </p>
+
+        {% if not collection_item.item.game.bgg_id and collection_item.item.description %}
+        <p>
+            <strong>Description:</strong>
+            {{ collection_item.item.description }}
+        </p>
+        {% endif %}
 
         {% if collection_item.family_favorite %}
         <p>★ Family Favorite!</p>

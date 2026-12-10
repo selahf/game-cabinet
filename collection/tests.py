@@ -287,6 +287,93 @@ class CollectionViewTests(TestCase):
         self.assertContains(response, "Family House")
         self.assertContains(response, "Great for family night.")
 
+    def test_game_detail_shows_description_for_hand_added_game(self):
+        game = self.create_game()
+        game.description = "Our homemade version with extra rules."
+        game.save()
+        collection_item = self.create_collection_item(game=game)
+
+        response = self.client.get(
+            reverse(
+                "collection:game_detail",
+                kwargs={"collection_item_id": collection_item.pk}
+            )
+        )
+
+        self.assertContains(response, "Our homemade version with extra rules.")
+
+    def test_game_detail_hides_description_for_catalogue_game(self):
+        game = Game.objects.create(
+            name="Die Macher",
+            description="die macher game seven sequential political race",
+            bgg_id=1
+        )
+        collection_item = self.create_collection_item(game=game)
+
+        response = self.client.get(
+            reverse(
+                "collection:game_detail",
+                kwargs={"collection_item_id": collection_item.pk}
+            )
+        )
+
+        self.assertNotContains(response, "sequential political race")
+
+    def test_game_detail_shows_unknown_for_blank_fields(self):
+        collection_item = self.create_collection_item()
+
+        response = self.client.get(
+            reverse(
+                "collection:game_detail",
+                kwargs={"collection_item_id": collection_item.pk}
+            )
+        )
+
+        self.assertContains(response, "Unknown")
+        self.assertNotContains(response, "Not specified")
+
+    def test_game_detail_shows_image_link(self):
+        game = self.create_game()
+        game.image_url = "https://example.com/our-copy.jpg"
+        game.save()
+        collection_item = self.create_collection_item(game=game)
+
+        response = self.client.get(
+            reverse(
+                "collection:game_detail",
+                kwargs={"collection_item_id": collection_item.pk}
+            )
+        )
+
+        self.assertContains(response, 'src="https://example.com/our-copy.jpg"')
+
+    def test_game_detail_shows_uploaded_image(self):
+        game = self.create_game()
+        game.image = "catalogue_images/our-copy.png"
+        game.save()
+        collection_item = self.create_collection_item(game=game)
+
+        response = self.client.get(
+            reverse(
+                "collection:game_detail",
+                kwargs={"collection_item_id": collection_item.pk}
+            )
+        )
+
+        self.assertContains(response, 'src="/media/catalogue_images/our-copy.png"')
+
+    def test_game_detail_without_image_shows_no_image(self):
+        collection_item = self.create_collection_item()
+
+        response = self.client.get(
+            reverse(
+                "collection:game_detail",
+                kwargs={"collection_item_id": collection_item.pk}
+            )
+        )
+
+        self.assertNotContains(response, "<img")
+
     def test_user_cannot_view_another_users_game_detail(self):
         game = self.create_game(creator=self.other_user)
         other_item = self.create_collection_item(
@@ -332,3 +419,172 @@ class CollectionViewTests(TestCase):
 
         self.assertContains(response, "Catan")
         self.assertNotContains(response, "Ticket to Ride")
+
+    def create_catalogue_game(self, name="Gloomhaven", bgg_id=174430):
+        return Game.objects.create(name=name, bgg_id=bgg_id, min_players=1, max_players=4)
+
+    def test_add_catalogue_game_to_collection(self):
+        game = self.create_catalogue_game()
+
+        response = self.client.post(
+            reverse("collection:add_from_catalogue", kwargs={"game_id": game.pk}),
+            {"collection": self.collection.pk},
+        )
+
+        self.assertRedirects(response, reverse("collection:game_list"))
+        self.assertTrue(
+            CollectionItem.objects.filter(collection=self.collection, item=game).exists()
+        )
+
+        message_list = list(get_messages(response.wsgi_request))
+        self.assertEqual(message_list[0].level, SUCCESS)
+        self.assertIn("Gloomhaven", str(message_list[0]))
+
+    def test_adding_catalogue_game_does_not_copy_it(self):
+        game = self.create_catalogue_game()
+
+        self.client.post(
+            reverse("collection:add_from_catalogue", kwargs={"game_id": game.pk}),
+            {"collection": self.collection.pk},
+        )
+
+        self.assertEqual(Game.objects.filter(name="Gloomhaven").count(), 1)
+
+    def test_cannot_add_same_game_twice(self):
+        game = self.create_catalogue_game()
+        self.create_collection_item(game=game)
+
+        response = self.client.post(
+            reverse("collection:add_from_catalogue", kwargs={"game_id": game.pk}),
+            {"collection": self.collection.pk},
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("catalogue:catalogue_detail", kwargs={"game_id": game.pk}),
+        )
+        self.assertEqual(CollectionItem.objects.filter(item=game).count(), 1)
+
+        message_list = list(get_messages(response.wsgi_request))
+        self.assertEqual(message_list[0].level, ERROR)
+        self.assertIn("already in that collection", str(message_list[0]))
+
+    def test_cannot_add_to_another_users_collection(self):
+        game = self.create_catalogue_game()
+
+        self.client.post(
+            reverse("collection:add_from_catalogue", kwargs={"game_id": game.pk}),
+            {"collection": self.other_collection.pk},
+        )
+
+        self.assertFalse(CollectionItem.objects.filter(item=game).exists())
+
+    def test_cannot_add_hand_added_game_from_catalogue(self):
+        game = self.create_game(name="Secret Game", creator=self.other_user)
+
+        response = self.client.post(
+            reverse("collection:add_from_catalogue", kwargs={"game_id": game.pk}),
+            {"collection": self.collection.pk},
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_add_from_catalogue_requires_login(self):
+        game = self.create_catalogue_game()
+        self.client.logout()
+
+        response = self.client.post(
+            reverse("collection:add_from_catalogue", kwargs={"game_id": game.pk}),
+            {"collection": self.collection.pk},
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("login"), response.url)
+        self.assertFalse(CollectionItem.objects.filter(item=game).exists())
+
+    def test_catalogue_detail_shows_add_form_and_already_in(self):
+        game = self.create_catalogue_game()
+        self.create_collection_item(game=game)
+
+        response = self.client.get(
+            reverse("catalogue:catalogue_detail", kwargs={"game_id": game.pk})
+        )
+
+        self.assertContains(response, "Add to My Collection")
+        self.assertContains(response, "Already in:")
+        self.assertContains(response, "Family House")
+        self.assertNotContains(response, "College Apartment")
+
+    def test_catalogue_detail_asks_logged_out_user_to_log_in(self):
+        game = self.create_catalogue_game()
+        self.client.logout()
+
+        response = self.client.get(
+            reverse("catalogue:catalogue_detail", kwargs={"game_id": game.pk})
+        )
+
+        self.assertContains(response, "Log in to add this game to your collection")
+        self.assertNotContains(response, "Add to My Collection")
+
+    def test_editing_catalogue_game_only_changes_collection_details(self):
+        game = self.create_catalogue_game()
+        collection_item = self.create_collection_item(game=game)
+
+        response = self.client.post(
+            reverse("collection:game_edit", kwargs={"collection_item_id": collection_item.pk}),
+            {
+                "name": "Hacked Name",
+                "min_players": 9,
+                "collection": self.collection.pk,
+                "family_favorite": "on",
+                "notes": "Our favorite dungeon crawler.",
+            },
+        )
+
+        self.assertRedirects(response, reverse("collection:game_list"))
+
+        game.refresh_from_db()
+        self.assertEqual(game.name, "Gloomhaven")
+        self.assertEqual(game.min_players, 1)
+
+        collection_item.refresh_from_db()
+        self.assertTrue(collection_item.family_favorite)
+        self.assertEqual(collection_item.notes, "Our favorite dungeon crawler.")
+
+    def test_edit_page_hides_game_form_for_catalogue_game(self):
+        game = self.create_catalogue_game()
+        collection_item = self.create_collection_item(game=game)
+
+        response = self.client.get(
+            reverse("collection:game_edit", kwargs={"collection_item_id": collection_item.pk})
+        )
+
+        self.assertIsNone(response.context["game_form"])
+        self.assertContains(response, "This game is from the catalogue")
+
+    def test_edit_page_shows_game_form_for_hand_added_game(self):
+        collection_item = self.create_collection_item()
+
+        response = self.client.get(
+            reverse("collection:game_edit", kwargs={"collection_item_id": collection_item.pk})
+        )
+
+        self.assertIsNotNone(response.context["game_form"])
+        self.assertContains(response, "Game Information")
+
+    def test_moving_game_into_collection_that_has_it_shows_error(self):
+        second_collection = Collection.objects.create(user=self.user, name="Cabin")
+        game = self.create_catalogue_game()
+        self.create_collection_item(game=game)
+        cabin_item = self.create_collection_item(collection=second_collection, game=game)
+
+        response = self.client.post(
+            reverse("collection:game_edit", kwargs={"collection_item_id": cabin_item.pk}),
+            {"collection": self.collection.pk},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("collection", response.context["collection_form"].errors)
+
+        cabin_item.refresh_from_db()
+        self.assertEqual(cabin_item.collection, second_collection)

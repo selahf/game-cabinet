@@ -22,4 +22,9 @@ urlpatterns = [
         views.game_detail,
         name="game_detail",
     ),
+    path(
+        "catalogue-games/<int:game_id>/add/",
+        views.add_from_catalogue,
+        name="add_from_catalogue",
+    ),
 ]

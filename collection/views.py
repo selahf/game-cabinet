@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, get_object_or_404, redirect
 
 from catalogue.forms import GameForm
+from catalogue.models import Game
 from .models import CollectionItem
 from .forms import CollectionItemForm
 
@@ -105,16 +106,22 @@ def collection_item_edit(request, collection_item_id):
     )
 
     game = collection_item.item.game
+    can_edit_game = game.bgg_id is None and game.created_by == request.user
 
     if request.method == "POST":
-        game_form = GameForm(request.POST, request.FILES, instance=game)
+        game_form = None
+        if can_edit_game:
+            game_form = GameForm(request.POST, request.FILES, instance=game)
 
         collection_form = CollectionItemForm(
             request.POST, instance=collection_item, user=request.user
         )
 
-        if game_form.is_valid() and collection_form.is_valid():
-            game_form.save()
+        game_form_ok = game_form is None or game_form.is_valid()
+
+        if game_form_ok and collection_form.is_valid():
+            if game_form is not None:
+                game_form.save()
             collection_form.save()
 
             messages.success(request, f"{game.name} was successfully updated!")
@@ -125,7 +132,9 @@ def collection_item_edit(request, collection_item_id):
                 "There was a problem with your submission. Please check the form and try again.",
             )
     else:
-        game_form = GameForm(instance=game)
+        game_form = None
+        if can_edit_game:
+            game_form = GameForm(instance=game)
         collection_form = CollectionItemForm(
             instance=collection_item, user=request.user
         )
@@ -181,3 +190,34 @@ def game_detail(request, collection_item_id):
         "collection/game_detail.html",
         {"collection_item": collection_item},
     )
+
+
+@login_required
+def add_from_catalogue(request, game_id):
+    game = get_object_or_404(Game, pk=game_id, bgg_id__isnull=False)
+
+    if request.method != "POST":
+        return redirect("catalogue:catalogue_detail", game_id=game.pk)
+
+    collection_form = CollectionItemForm(
+        request.POST, instance=CollectionItem(item=game), user=request.user
+    )
+
+    if collection_form.is_valid():
+        collection_item = collection_form.save()
+
+        messages.success(
+            request,
+            f"{game.name} was successfully added to {collection_item.collection.name}!",
+        )
+        return redirect("collection:game_list")
+
+    if "collection" in collection_form.errors:
+        messages.error(request, collection_form.errors["collection"][0])
+    else:
+        messages.error(
+            request,
+            "There was a problem adding this game. Please try again.",
+        )
+
+    return redirect("catalogue:catalogue_detail", game_id=game.pk)

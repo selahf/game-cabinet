@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Game, Genre, Puzzle
+from .models import Game, Genre
 
 
 @admin.register(Genre)
@@ -16,11 +16,4 @@ class GameAdmin(admin.ModelAdmin):
     list_filter = ("genres",)
     search_fields = ("name",)
     filter_horizontal = ("genres",)
-    ordering = ("name",)
-
-
-@admin.register(Puzzle)
-class PuzzleAdmin(admin.ModelAdmin):
-    list_display = ("name", "publisher", "piece_count", "difficulty", "created_by")
-    search_fields = ("name",)
     ordering = ("name",)

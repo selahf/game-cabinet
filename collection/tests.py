@@ -138,8 +138,8 @@ class CollectionViewTests(TestCase):
             },
         )
 
-        # the user should receive a 404 response
-        self.assertEqual(response.status_code, 404)
+        # the user should receive a 403 response
+        self.assertEqual(response.status_code, 403)
 
         # the other user's collection item should remain unchanged
         other_item.refresh_from_db()
@@ -187,7 +187,7 @@ class CollectionViewTests(TestCase):
             )
         )
 
-        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.status_code, 403)
 
         # the collection item should still exist
         self.assertTrue(CollectionItem.objects.filter(pk=other_item.pk).exists())
@@ -386,7 +386,7 @@ class CollectionViewTests(TestCase):
             )
         )
 
-        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.status_code, 403)
 
     def test_game_detail_missing_item_returns_404(self):
         response = self.client.get(
@@ -757,8 +757,8 @@ class CollectionManagementTests(TestCase):
 
         for url in urls:
             with self.subTest(url=url):
-                self.assertEqual(self.client.get(url).status_code, 404)
-                self.assertEqual(self.client.post(url, {"name": "Stolen"}).status_code, 404)
+                self.assertEqual(self.client.get(url).status_code, 403)
+                self.assertEqual(self.client.post(url, {"name": "Stolen"}).status_code, 403)
 
         self.other_collection.refresh_from_db()
         self.assertEqual(self.other_collection.name, "College Apartment")
@@ -896,7 +896,7 @@ class FavoritesTests(TestCase):
             reverse("collection:toggle_favorite", kwargs={"collection_item_id": other_item.pk})
         )
 
-        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.status_code, 403)
         other_item.refresh_from_db()
         self.assertFalse(other_item.family_favorite)
 
@@ -930,3 +930,104 @@ class FavoritesTests(TestCase):
                 response = self.client.post(url)
                 self.assertEqual(response.status_code, 302)
                 self.assertIn(reverse("login"), response.url)
+
+
+class NotYourCollectionTests(TestCase):
+    def setUp(self):
+        self.john = User(identifier="john", name="John")
+        self.john.set_password("johnpassword")
+        self.john.save()
+
+        self.jane = User(identifier="jane", name="Jane")
+        self.jane.set_password("janepassword")
+        self.jane.save()
+
+        self.johns_collection = Collection.objects.create(user=self.john, name="John's Games")
+        Collection.objects.create(user=self.jane, name="Jane's Games")
+
+        self.johns_item = CollectionItem.objects.create(
+            collection=self.johns_collection,
+            item=Game.objects.create(name="Catan", bgg_id=13),
+            notes="Secret notes from John",
+        )
+
+        self.client.force_login(self.jane)
+
+    def test_johns_game_shows_not_your_collection_page(self):
+        response = self.client.get(
+            reverse("collection:game_detail", kwargs={"collection_item_id": self.johns_item.pk})
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertTemplateUsed(response, "collection/not_your_collection.html")
+        self.assertContains(response, "This isn't your collection!", status_code=403)
+        self.assertContains(response, reverse("login"), status_code=403)
+        self.assertContains(response, reverse("collection:collection_list"), status_code=403)
+        self.assertNotContains(response, "Secret notes from John", status_code=403)
+
+    def test_johns_collection_page_shows_not_your_collection_page(self):
+        response = self.client.get(
+            reverse("collection:collection_detail", kwargs={"collection_id": self.johns_collection.pk})
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertContains(response, "You are trying to view someone else's collection.", status_code=403)
+        self.assertNotContains(response, "Catan", status_code=403)
+
+    def test_all_of_johns_links_show_friendly_page(self):
+        urls = [
+            reverse("collection:game_edit", kwargs={"collection_item_id": self.johns_item.pk}),
+            reverse("collection:game_confirm_delete", kwargs={"collection_item_id": self.johns_item.pk}),
+            reverse("collection:toggle_favorite", kwargs={"collection_item_id": self.johns_item.pk}),
+            reverse("collection:collection_edit", kwargs={"collection_id": self.johns_collection.pk}),
+            reverse("collection:collection_delete", kwargs={"collection_id": self.johns_collection.pk}),
+        ]
+
+        for url in urls:
+            with self.subTest(url=url):
+                response = self.client.post(url, {"name": "Stolen", "notes": "changed"})
+                self.assertEqual(response.status_code, 403)
+                self.assertTemplateUsed(response, "collection/not_your_collection.html")
+
+        self.johns_item.refresh_from_db()
+        self.johns_collection.refresh_from_db()
+        self.assertEqual(self.johns_item.notes, "Secret notes from John")
+        self.assertFalse(self.johns_item.family_favorite)
+        self.assertEqual(self.johns_collection.name, "John's Games")
+
+    def test_missing_game_shows_friendly_not_found_page(self):
+        response = self.client.get(
+            reverse("collection:game_detail", kwargs={"collection_item_id": 99999})
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertTemplateUsed(response, "collection/not_your_collection.html")
+        self.assertContains(response, "We couldn't find that game.", status_code=404)
+
+    def test_missing_collection_shows_friendly_not_found_page(self):
+        response = self.client.get(
+            reverse("collection:collection_detail", kwargs={"collection_id": 99999})
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertTemplateUsed(response, "collection/not_your_collection.html")
+
+    def test_logged_out_user_is_sent_to_login_first(self):
+        self.client.logout()
+
+        response = self.client.get(
+            reverse("collection:game_detail", kwargs={"collection_item_id": self.johns_item.pk})
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("login"), response.url)
+
+    def test_john_can_still_see_his_own_game(self):
+        self.client.force_login(self.john)
+
+        response = self.client.get(
+            reverse("collection:game_detail", kwargs={"collection_item_id": self.johns_item.pk})
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Secret notes from John")

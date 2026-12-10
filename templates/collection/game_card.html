@@ -31,7 +31,7 @@
         <div class="game-card-content">
 
             <h3>
-                {{ collection_item.item.name }}
+                {% if collection_item.family_favorite %}★ {% endif %}{{ collection_item.item.name }}
             </h3>
 
             {% if show_collection %}

@@ -98,6 +98,18 @@
 
 
     </div>
+
+    <form method="post" action="{% url 'collection:toggle_favorite' collection_item.pk %}" class="my-3">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-secondary">
+            {% if collection_item.family_favorite %}
+            Remove from Favorites
+            {% else %}
+            ★ Add to Favorites
+            {% endif %}
+        </button>
+    </form>
+
     <a href="{% url 'collection:game_list' %}">
         View all Games
     </a>

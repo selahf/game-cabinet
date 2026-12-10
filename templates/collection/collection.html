@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block title %}{{ collection.name }} | Game Cabinet{% endblock title %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/home.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+
+<div class="collection-container">
+
+    <section class="collection-preview">
+
+        <div class="section-heading">
+
+            <div>
+                <p class="section-eyebrow">
+                    COLLECTION
+                </p>
+
+                <h2>{{ collection.name }}</h2>
+
+                <p class="section-description">
+                    {{ games|length }} game{{ games|length|pluralize }} in this collection.
+                </p>
+            </div>
+
+            <div class="d-flex flex-wrap gap-3">
+                <a href="{% url 'collection:collection_list' %}" class="section-link">
+                    ← All Collections
+                </a>
+                <a href="{% url 'collection:collection_edit' collection.pk %}" class="section-link">
+                    Rename
+                </a>
+                <a href="{% url 'collection:collection_delete' collection.pk %}" class="section-link">
+                    Delete
+                </a>
+            </div>
+
+        </div>
+
+        {% if games %}
+
+            <div class="game-preview-grid">
+                {% for collection_item in games %}
+                    {% include "collection/game_card.html" %}
+                {% endfor %}
+            </div>
+
+        {% else %}
+
+            <div class="collection-empty-state">
+
+                <div class="empty-state-icon">✧</div>
+
+                <h3>{{ collection.name }} is empty.</h3>
+
+                <p>
+                    Find your games in the catalogue, or add one by hand
+                    if it isn't there.
+                </p>
+
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+                    <a href="{% url 'catalogue:catalogue_list' %}"
+                       class="btn btn-primary btn-shape-button1 btn-scale-wide">
+                        Browse the Catalogue
+                    </a>
+                    <a href="{% url 'collection:game_create' %}"
+                       class="btn btn-outline-secondary">
+                        Add a Game Manually
+                    </a>
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock content %}

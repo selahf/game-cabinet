@@ -1,6 +1,12 @@
 from django import forms
 from .models import CollectionItem, Collection
 
+class CollectionForm(forms.ModelForm):
+    class Meta:
+        model = Collection
+        fields = ["name"]
+        labels = {"name": "Collection name"}
+
 class CollectionItemForm(forms.ModelForm):
     class Meta:
         model = CollectionItem

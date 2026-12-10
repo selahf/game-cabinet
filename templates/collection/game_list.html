@@ -1,47 +1,86 @@
 {% extends "base.html" %}
 
+{% load static %}
+
 {% block title %}My Game Collection | Game Cabinet{% endblock title %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/home.css' %}">
+{% endblock extra_css %}
 
 {% block content %}
 
 <div class="collection-container">
 
-    <h1>My Game Collection</h1>
+    <section class="collection-preview">
 
-    <p>All the games in your collections, in one place.</p>
+        <div class="section-heading">
 
-    <a href="{% url 'collection:game_create' %}">
-        Add a Game
-    </a>
+            <div>
+                <p class="section-eyebrow">
+                    YOUR PERSONAL LIBRARY
+                </p>
 
-    {% if games %}
+                <h2>My Game Collection</h2>
 
-    {% for collection_item in games %}
+                <p class="section-description">
+                    All the games in your collections, in one place.
+                </p>
+            </div>
 
-    <div class="game-entry">
+            <div class="d-flex flex-wrap gap-3">
+                <a href="{% url 'collection:collection_list' %}" class="section-link">
+                    My Collections
+                </a>
+                <a href="{% url 'catalogue:catalogue_list' %}" class="section-link">
+                    Browse Catalogue →
+                </a>
+                <a href="{% url 'collection:game_create' %}" class="section-link">
+                    Add a Game
+                </a>
+            </div>
 
-        <h2><a href="{% url 'collection:game_detail' collection_item.pk %}">{{ collection_item.item.name }}</a></h2>
-
-        <div class="game-actions">
-            <a href="{% url 'collection:game_edit' collection_item.pk %}">
-                Edit
-            </a>
-            <a href="{% url 'collection:game_confirm_delete' collection_item.pk %}">
-                Delete
-            </a>
         </div>
 
-    </div>
+        {% if games %}
 
-    <hr>
+            <div class="game-preview-grid">
 
-    {% endfor %}
+                {% for collection_item in games %}
+                    {% include "collection/game_card.html" with show_collection=True %}
+                {% endfor %}
 
-    {% else %}
+            </div>
 
-    <p>You haven't added any games to your collection yet!</p>
+        {% else %}
 
-    {% endif %}
+            <div class="collection-empty-state">
+
+                <div class="empty-state-icon">✧</div>
+
+                <h3>You haven't added any games to your collection yet!</h3>
+
+                <p>
+                    Find your games in the catalogue, or add one by hand
+                    if it isn't there.
+                </p>
+
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+                    <a href="{% url 'catalogue:catalogue_list' %}"
+                       class="btn btn-primary btn-shape-button1 btn-scale-wide">
+                        Browse the Catalogue
+                    </a>
+                    <a href="{% url 'collection:game_create' %}"
+                       class="btn btn-outline-secondary">
+                        Add a Game Manually
+                    </a>
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </section>
 
 </div>
 

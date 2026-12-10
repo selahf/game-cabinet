@@ -1,11 +1,12 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count
 from django.shortcuts import render, get_object_or_404, redirect
 
 from catalogue.forms import GameForm
 from catalogue.models import Game
-from .models import CollectionItem
-from .forms import CollectionItemForm
+from .models import Collection, CollectionItem
+from .forms import CollectionForm, CollectionItemForm
 
 def home(request):
     primary_collection = None
@@ -221,3 +222,127 @@ def add_from_catalogue(request, game_id):
         )
 
     return redirect("catalogue:catalogue_detail", game_id=game.pk)
+
+
+@login_required
+def collection_list(request):
+    collections = (
+        request.user.collections
+        .annotate(game_count=Count("items"))
+        .order_by("pk")
+    )
+
+    for collection in collections:
+        cover = (
+            collection.items
+            .exclude(item__image_url="")
+            .select_related("item")
+            .order_by("-date_added", "-pk")
+            .first()
+        )
+        collection.cover_url = cover.item.image_url if cover else ""
+
+    return render(
+        request,
+        "collection/collection_list.html",
+        {"collections": collections},
+    )
+
+
+@login_required
+def collection_create(request):
+    if request.method == "POST":
+        form = CollectionForm(request.POST)
+
+        if form.is_valid():
+            collection = form.save(commit=False)
+            collection.user = request.user
+            collection.save()
+
+            messages.success(request, f"{collection.name} was created!")
+            return redirect("collection:collection_detail", collection_id=collection.pk)
+        else:
+            messages.error(
+                request,
+                "There was a problem with your submission. Please check the form and try again.",
+            )
+    else:
+        form = CollectionForm()
+
+    return render(
+        request,
+        "collection/collection_form.html",
+        {"form": form, "heading": "New Collection", "button_text": "Create Collection"},
+    )
+
+
+@login_required
+def collection_detail(request, collection_id):
+    collection = get_object_or_404(Collection, pk=collection_id, user=request.user)
+
+    games = (
+        collection.items
+        .filter(item__game__isnull=False)
+        .select_related("item", "item__game")
+        .order_by("-date_added", "-pk")
+    )
+
+    return render(
+        request,
+        "collection/collection.html",
+        {"collection": collection, "games": games},
+    )
+
+
+@login_required
+def collection_edit(request, collection_id):
+    collection = get_object_or_404(Collection, pk=collection_id, user=request.user)
+
+    if request.method == "POST":
+        form = CollectionForm(request.POST, instance=collection)
+
+        if form.is_valid():
+            form.save()
+
+            messages.success(request, f"{collection.name} was successfully renamed!")
+            return redirect("collection:collection_detail", collection_id=collection.pk)
+        else:
+            messages.error(
+                request,
+                "There was a problem with your submission. Please check the form and try again.",
+            )
+    else:
+        form = CollectionForm(instance=collection)
+
+    return render(
+        request,
+        "collection/collection_form.html",
+        {
+            "form": form,
+            "collection": collection,
+            "heading": f"Rename {collection.name}",
+            "button_text": "Save Changes",
+        },
+    )
+
+
+@login_required
+def collection_delete(request, collection_id):
+    collection = get_object_or_404(Collection, pk=collection_id, user=request.user)
+
+    if request.user.collections.count() == 1:
+        messages.error(request, "You need to keep at least one collection.")
+        return redirect("collection:collection_detail", collection_id=collection.pk)
+
+    if request.method == "POST":
+        collection_name = collection.name
+        collection.delete()
+
+        messages.success(request, f"{collection_name} was deleted.")
+        return redirect("collection:collection_list")
+
+    return render(
+        request,
+        "collection/collection_confirm_delete.html",
+        {"collection": collection},
+    )

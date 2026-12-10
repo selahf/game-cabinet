@@ -27,4 +27,21 @@ urlpatterns = [
         views.add_from_catalogue,
         name="add_from_catalogue",
     ),
+    path("collections/", views.collection_list, name="collection_list"),
+    path("collections/new/", views.collection_create, name="collection_create"),
+    path(
+        "collections/<int:collection_id>/",
+        views.collection_detail,
+        name="collection_detail",
+    ),
+    path(
+        "collections/<int:collection_id>/rename/",
+        views.collection_edit,
+        name="collection_edit",
+    ),
+    path(
+        "collections/<int:collection_id>/delete/",
+        views.collection_delete,
+        name="collection_delete",
+    ),
 ]

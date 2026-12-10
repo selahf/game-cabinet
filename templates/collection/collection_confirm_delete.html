@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Delete {{ collection.name }} | Game Cabinet{% endblock title %}
+
+{% block content %}
+
+<div class="confirmation-container">
+
+    <h1>Delete Collection?</h1>
+
+    <p>
+        Are you sure you want to delete
+        <strong>{{ collection.name }}</strong>?
+    </p>
+
+    <p>
+        This will remove every game from this collection,
+        but it will not delete any games from the catalogue.
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <button type="submit">
+            Yes, Delete Collection
+        </button>
+
+        <a href="{% url 'collection:collection_detail' collection.pk %}">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock content %}

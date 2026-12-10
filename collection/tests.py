@@ -588,3 +588,200 @@ class CollectionViewTests(TestCase):
 
         cabin_item.refresh_from_db()
         self.assertEqual(cabin_item.collection, second_collection)
+
+    def test_game_list_shows_cards_with_images(self):
+        game = self.create_catalogue_game()
+        game.image_url = "https://example.com/gloomhaven.jpg"
+        game.save()
+        collection_item = self.create_collection_item(game=game)
+
+        response = self.client.get(reverse("collection:game_list"))
+
+        self.assertContains(response, "game-preview-card")
+        self.assertContains(response, 'src="https://example.com/gloomhaven.jpg"')
+        self.assertContains(
+            response,
+            reverse("collection:game_detail", kwargs={"collection_item_id": collection_item.pk}),
+        )
+
+    def test_game_list_shows_placeholder_without_image(self):
+        self.create_collection_item()
+
+        response = self.client.get(reverse("collection:game_list"))
+
+        self.assertContains(response, "game-image-placeholder")
+
+    def test_game_list_cards_keep_edit_and_delete_links(self):
+        collection_item = self.create_collection_item()
+
+        response = self.client.get(reverse("collection:game_list"))
+
+        self.assertContains(
+            response,
+            reverse("collection:game_edit", kwargs={"collection_item_id": collection_item.pk}),
+        )
+        self.assertContains(
+            response,
+            reverse("collection:game_confirm_delete", kwargs={"collection_item_id": collection_item.pk}),
+        )
+        self.assertContains(response, "Family House")
+
+    def test_empty_game_list_links_to_catalogue(self):
+        response = self.client.get(reverse("collection:game_list"))
+
+        self.assertContains(response, "You haven't added any games to your collection yet!")
+        self.assertContains(response, reverse("catalogue:catalogue_list"))
+
+
+class CollectionManagementTests(TestCase):
+    def setUp(self):
+        self.user = User(identifier="testuser", name="Test User")
+        self.user.set_password("testpassword")
+        self.user.save()
+
+        self.other_user = User(identifier="otheruser", name="Other User")
+        self.other_user.set_password("otherpassword")
+        self.other_user.save()
+
+        self.collection = Collection.objects.create(user=self.user, name="Family House")
+        self.other_collection = Collection.objects.create(
+            user=self.other_user, name="College Apartment"
+        )
+
+        self.client.force_login(self.user)
+
+    def test_collection_list_shows_only_own_collections(self):
+        response = self.client.get(reverse("collection:collection_list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Family House")
+        self.assertNotContains(response, "College Apartment")
+
+    def test_collection_list_shows_game_count_and_cover(self):
+        game = Game.objects.create(
+            name="Catan", bgg_id=13, image_url="https://example.com/catan.jpg"
+        )
+        CollectionItem.objects.create(collection=self.collection, item=game)
+
+        response = self.client.get(reverse("collection:collection_list"))
+
+        self.assertContains(response, "1 game")
+        self.assertContains(response, 'src="https://example.com/catan.jpg"')
+
+    def test_create_collection(self):
+        response = self.client.post(
+            reverse("collection:collection_create"), {"name": "Cabin"}
+        )
+
+        collection = Collection.objects.get(name="Cabin")
+        self.assertEqual(collection.user, self.user)
+        self.assertRedirects(
+            response,
+            reverse("collection:collection_detail", kwargs={"collection_id": collection.pk}),
+        )
+
+    def test_create_collection_requires_name(self):
+        response = self.client.post(reverse("collection:collection_create"), {"name": ""})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Collection.objects.filter(user=self.user).count(), 1)
+
+    def test_collection_detail_shows_only_that_collections_games(self):
+        cabin = Collection.objects.create(user=self.user, name="Cabin")
+        catan = Game.objects.create(name="Catan", bgg_id=13)
+        azul = Game.objects.create(name="Azul", bgg_id=230802)
+        CollectionItem.objects.create(collection=self.collection, item=catan)
+        CollectionItem.objects.create(collection=cabin, item=azul)
+
+        response = self.client.get(
+            reverse("collection:collection_detail", kwargs={"collection_id": cabin.pk})
+        )
+
+        self.assertContains(response, "Azul")
+        self.assertNotContains(response, "Catan")
+        self.assertContains(response, "1 game in this collection.")
+
+    def test_rename_collection(self):
+        response = self.client.post(
+            reverse("collection:collection_edit", kwargs={"collection_id": self.collection.pk}),
+            {"name": "Lake House"},
+        )
+
+        self.collection.refresh_from_db()
+        self.assertEqual(self.collection.name, "Lake House")
+        self.assertRedirects(
+            response,
+            reverse("collection:collection_detail", kwargs={"collection_id": self.collection.pk}),
+        )
+
+    def test_delete_collection_asks_for_confirmation(self):
+        Collection.objects.create(user=self.user, name="Cabin")
+
+        response = self.client.get(
+            reverse("collection:collection_delete", kwargs={"collection_id": self.collection.pk})
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(Collection.objects.filter(pk=self.collection.pk).exists())
+
+    def test_delete_collection_keeps_catalogue_games(self):
+        Collection.objects.create(user=self.user, name="Cabin")
+        game = Game.objects.create(name="Catan", bgg_id=13)
+        CollectionItem.objects.create(collection=self.collection, item=game)
+
+        response = self.client.post(
+            reverse("collection:collection_delete", kwargs={"collection_id": self.collection.pk})
+        )
+
+        self.assertRedirects(response, reverse("collection:collection_list"))
+        self.assertFalse(Collection.objects.filter(pk=self.collection.pk).exists())
+        self.assertFalse(CollectionItem.objects.filter(item=game).exists())
+        self.assertTrue(Game.objects.filter(pk=game.pk).exists())
+
+    def test_cannot_delete_last_collection(self):
+        response = self.client.post(
+            reverse("collection:collection_delete", kwargs={"collection_id": self.collection.pk})
+        )
+
+        self.assertTrue(Collection.objects.filter(pk=self.collection.pk).exists())
+
+        message_list = list(get_messages(response.wsgi_request))
+        self.assertEqual(message_list[0].level, ERROR)
+
+    def test_cannot_view_rename_or_delete_other_users_collection(self):
+        urls = [
+            reverse("collection:collection_detail", kwargs={"collection_id": self.other_collection.pk}),
+            reverse("collection:collection_edit", kwargs={"collection_id": self.other_collection.pk}),
+            reverse("collection:collection_delete", kwargs={"collection_id": self.other_collection.pk}),
+        ]
+
+        for url in urls:
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 404)
+                self.assertEqual(self.client.post(url, {"name": "Stolen"}).status_code, 404)
+
+        self.other_collection.refresh_from_db()
+        self.assertEqual(self.other_collection.name, "College Apartment")
+
+    def test_collection_pages_require_login(self):
+        self.client.logout()
+
+        urls = [
+            reverse("collection:collection_list"),
+            reverse("collection:collection_create"),
+            reverse("collection:collection_detail", kwargs={"collection_id": self.collection.pk}),
+            reverse("collection:collection_edit", kwargs={"collection_id": self.collection.pk}),
+            reverse("collection:collection_delete", kwargs={"collection_id": self.collection.pk}),
+        ]
+
+        for url in urls:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 302)
+                self.assertIn(reverse("login"), response.url)
+
+    def test_nav_links_to_my_collections(self):
+        response = self.client.get(reverse("collection:home"))
+
+        self.assertContains(response, reverse("collection:collection_list"))
+        self.assertContains(response, "My Collections")

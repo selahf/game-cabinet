@@ -8,6 +8,21 @@ from catalogue.models import Game
 from .models import Collection, CollectionItem
 from .forms import CollectionForm, CollectionItemForm
 
+
+def find_own_object(model, **lookups):
+    return model.objects.filter(**lookups).first()
+
+
+def not_your_collection(request, model, object_id):
+    found = model.objects.filter(pk=object_id).exists()
+
+    return render(
+        request,
+        "collection/not_your_collection.html",
+        {"found": found},
+        status=403 if found else 404,
+    )
+
 def home(request):
     primary_collection = None
     preview_items = []
@@ -99,12 +114,14 @@ def game_create(request):
 
 @login_required
 def collection_item_edit(request, collection_item_id):
-    collection_item = get_object_or_404(
+    collection_item = find_own_object(
         CollectionItem,
         pk=collection_item_id,
         collection__user=request.user,  # a user can only edit their own games
         item__game__isnull=False,
     )
+    if collection_item is None:
+        return not_your_collection(request, CollectionItem, collection_item_id)
 
     game = collection_item.item.game
     can_edit_game = game.bgg_id is None and game.created_by == request.user
@@ -153,12 +170,14 @@ def collection_item_edit(request, collection_item_id):
 
 @login_required  # only authenticated users can access
 def collection_item_delete(request, collection_item_id):
-    collection_item = get_object_or_404(  # makes sure item belongs to logged-in user
+    collection_item = find_own_object(  # makes sure item belongs to logged-in user
         CollectionItem,
         pk=collection_item_id,
         collection__user=request.user,
         item__game__isnull=False,
     )
+    if collection_item is None:
+        return not_your_collection(request, CollectionItem, collection_item_id)
 
     if request.method == "POST":
         game_name = collection_item.item.name
@@ -179,12 +198,14 @@ def collection_item_delete(request, collection_item_id):
 
 @login_required
 def game_detail(request, collection_item_id):
-    collection_item = get_object_or_404(
+    collection_item = find_own_object(
         CollectionItem,
         pk=collection_item_id,
         collection__user=request.user,  # a user can only view their own game details
         item__game__isnull=False,
     )
+    if collection_item is None:
+        return not_your_collection(request, CollectionItem, collection_item_id)
 
     return render(
         request,
@@ -252,12 +273,14 @@ def favorites_list(request):
 
 @login_required
 def toggle_favorite(request, collection_item_id):
-    collection_item = get_object_or_404(
+    collection_item = find_own_object(
         CollectionItem,
         pk=collection_item_id,
         collection__user=request.user,
         item__game__isnull=False,
     )
+    if collection_item is None:
+        return not_your_collection(request, CollectionItem, collection_item_id)
 
     if request.method != "POST":
         return redirect("collection:game_detail", collection_item_id=collection_item.pk)
@@ -335,7 +358,9 @@ def collection_create(request):
 
 @login_required
 def collection_detail(request, collection_id):
-    collection = get_object_or_404(Collection, pk=collection_id, user=request.user)
+    collection = find_own_object(Collection, pk=collection_id, user=request.user)
+    if collection is None:
+        return not_your_collection(request, Collection, collection_id)
 
     games = (
         collection.items
@@ -353,7 +378,9 @@ def collection_detail(request, collection_id):
 
 @login_required
 def collection_edit(request, collection_id):
-    collection = get_object_or_404(Collection, pk=collection_id, user=request.user)
+    collection = find_own_object(Collection, pk=collection_id, user=request.user)
+    if collection is None:
+        return not_your_collection(request, Collection, collection_id)
 
     if request.method == "POST":
         form = CollectionForm(request.POST, instance=collection)
@@ -385,7 +412,9 @@ def collection_edit(request, collection_id):
 
 @login_required
 def collection_delete(request, collection_id):
-    collection = get_object_or_404(Collection, pk=collection_id, user=request.user)
+    collection = find_own_object(Collection, pk=collection_id, user=request.user)
+    if collection is None:
+        return not_your_collection(request, Collection, collection_id)
 
     if request.user.collections.count() == 1:
         messages.error(request, "You need to keep at least one collection.")

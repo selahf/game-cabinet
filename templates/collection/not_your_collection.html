@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block title %}{% if found %}Not Your Collection{% else %}Not Found{% endif %} | Game Cabinet{% endblock title %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/home.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+
+<div class="collection-container">
+
+    <section class="collection-preview">
+
+        <div class="collection-empty-state">
+
+            <div class="empty-state-icon">✧</div>
+
+            {% if found %}
+
+                <h3>This isn't your collection!</h3>
+
+                <p>
+                    You are trying to view someone else's collection.
+                    Log in to view your collections.
+                </p>
+
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+                    <a href="{% url 'login' %}"
+                       class="btn btn-primary btn-shape-button1 btn-scale-wide">
+                        Log In
+                    </a>
+                    <a href="{% url 'collection:collection_list' %}"
+                       class="btn btn-outline-secondary">
+                        View My Collections
+                    </a>
+                </div>
+
+            {% else %}
+
+                <h3>We couldn't find that game.</h3>
+
+                <p>
+                    It may have been removed, or the link might be wrong.
+                </p>
+
+                <a href="{% url 'collection:collection_list' %}"
+                   class="btn btn-primary btn-shape-button1 btn-scale-wide">
+                    View My Collections
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock content %}

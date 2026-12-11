@@ -1,0 +1,143 @@
+.site-main h1 + form,
+.site-main h2 + form {
+    margin-top: var(--space-4);
+}
+
+.site-main form p,
+.site-main form > div:not([class]) {
+    margin-bottom: var(--space-3);
+}
+
+.site-main form label:not([class]) {
+    display: block;
+    margin-bottom: var(--space-1);
+    font-weight: 500;
+}
+
+.site-main input:not([class]):not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.site-main select:not([class]),
+.site-main textarea:not([class]) {
+    display: block;
+    width: 100%;
+    max-width: 480px;
+    padding: 0.55rem 0.75rem;
+    font: inherit;
+    color: var(--color-text);
+    background-color: var(--white);
+    border: 1px solid rgba(35, 25, 22, 0.2);
+    border-radius: var(--radius-small);
+    transition:
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast);
+}
+
+.site-main textarea:not([class]) {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.site-main input:not([class]):focus,
+.site-main select:not([class]):focus,
+.site-main textarea:not([class]):focus {
+    outline: none;
+    border-color: var(--antique-brass);
+    box-shadow: 0 0 0 3px rgba(181, 148, 91, 0.25);
+}
+
+.site-main input[type="checkbox"]:not([class]),
+.site-main input[type="radio"]:not([class]) {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-right: var(--space-2);
+    vertical-align: middle;
+    accent-color: var(--mahogany);
+}
+
+.site-main input[type="checkbox"]:not([class]) + label,
+.site-main label:not([class]):has(+ input[type="checkbox"]) {
+    display: inline-block;
+}
+
+.site-main .helptext {
+    display: block;
+    margin-top: var(--space-1);
+    font-size: var(--font-size-small);
+    color: rgba(35, 25, 22, 0.65);
+}
+
+.site-main .helptext ul {
+    margin: var(--space-1) 0 0;
+    padding-left: var(--space-4);
+}
+
+.site-main .errorlist {
+    margin: 0 0 var(--space-2);
+    padding: 0;
+    list-style: none;
+    color: var(--garnet);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.site-main button[type="submit"]:not([class]) {
+    position: relative;
+    z-index: 0;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: var(--space-2) var(--space-3) 0 0;
+    padding: 0.65rem 2.25rem;
+    border: 0;
+    background: transparent;
+    color: var(--espresso);
+    font: inherit;
+    font-weight: 500;
+    line-height: 1.15;
+    cursor: pointer;
+}
+
+.site-main button[type="submit"]:not([class])::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--btn-brass);
+    -webkit-mask-image: url("../../images/buttons/button1-stretch.svg");
+    mask-image: url("../../images/buttons/button1-stretch.svg");
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    transition: background-color var(--transition-standard);
+}
+
+.site-main button[type="submit"]:not([class]):hover::before,
+.site-main button[type="submit"]:not([class]):focus-visible::before {
+    background-color: var(--btn-brass-hover);
+}
+
+.site-main button[type="submit"]:not([class]):active::before {
+    background-color: var(--btn-brass-active);
+}
+
+.site-main button[type="submit"]:not([class]):focus-visible {
+    outline: none;
+    filter:
+        drop-shadow(0 0 0.5px var(--espresso))
+        drop-shadow(0 0 2px var(--antique-brass))
+        drop-shadow(0 0 4px var(--petrol-blue));
+}
+
+.site-main form .btn-primary {
+    --btn-shape: url("../../images/buttons/button1-stretch.svg");
+    --btn-shape-scale-x: 1;
+    --btn-shape-scale-y: 1;
+    margin: 0;
+    padding: 0.65rem 2.25rem;
+}
+
+.site-main .btn-primary.btn-scale-wide {
+    margin-left: 2.5rem;
+    margin-right: 2.5rem;
+}

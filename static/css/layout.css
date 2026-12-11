@@ -1,0 +1,6 @@
+.site-main {
+    width: 100%;
+    max-width: calc(var(--content-max-width) + var(--page-padding) * 2);
+    margin: 0 auto;
+    padding: var(--space-5) var(--page-padding) var(--space-7);
+}
